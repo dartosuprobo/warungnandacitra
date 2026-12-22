@@ -99,7 +99,8 @@ const Menu = () => {
               <div className={`w-24 h-24 rounded-full bg-white shadow-md overflow-hidden p-2 border-4 transition-all duration-300 ${selectedCategory === category ? 'border-primary' : 'border-transparent group-hover:border-primary/30'}`}>
                  <img src={`https://picsum.photos/seed/${category}/100/100`} alt={category} className="w-full h-full object-cover rounded-full"/>
               </div>
-              <p className={`mt-2 font-bold transition-colors duration-300 h-12 flex items-center justify-center text-center ${selectedCategory === category ? 'text-primary' : 'text-gray-700'}`}>{category}</p>
+              {/* PERUBAHAN DI SINI: text-sm dan h-10 */}
+              <p className={`mt-2 text-sm font-bold transition-colors duration-300 h-10 flex items-center justify-center text-center ${selectedCategory === category ? 'text-primary' : 'text-gray-700'}`}>{category}</p>
             </div>
           ))}
         </div>
