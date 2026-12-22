@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabaseClient';
 import { useCart } from '../context/CartContext';
@@ -87,10 +86,10 @@ const Menu = () => {
         </div>
       </section>
 
-      {/* Categories Section (Perilaku sticky dihapus) */}
+      {/* Categories Section */}
       <section className="py-8 px-4 sm:px-8 bg-gray-50 z-10">
         <h2 className="text-3xl font-bold text-center mb-8 text-gray-800">Pilih Kategori</h2>
-        <div className="flex justify-center gap-4 overflow-x-auto pb-4">
+        <div className="flex flex-wrap justify-center gap-4 pb-4">
           {categories.map(category => (
             <div 
               key={category} 
@@ -100,7 +99,7 @@ const Menu = () => {
               <div className={`w-24 h-24 rounded-full bg-white shadow-md overflow-hidden p-2 border-4 transition-all duration-300 ${selectedCategory === category ? 'border-primary' : 'border-transparent group-hover:border-primary/30'}`}>
                  <img src={`https://picsum.photos/seed/${category}/100/100`} alt={category} className="w-full h-full object-cover rounded-full"/>
               </div>
-              <p className={`mt-2 font-bold transition-colors duration-300 ${selectedCategory === category ? 'text-primary' : 'text-gray-700'}`}>{category}</p>
+              <p className={`mt-2 font-bold transition-colors duration-300 h-12 flex items-center justify-center text-center ${selectedCategory === category ? 'text-primary' : 'text-gray-700'}`}>{category}</p>
             </div>
           ))}
         </div>
