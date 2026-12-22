@@ -1,10 +1,10 @@
-
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 const SignUp = () => {
   const [name, setName] = useState('');
+  const [email, setEmail] = useState(''); // Tambahkan state untuk email
   const [phone, setPhone] = useState('');
   const [pin, setPin] = useState('');
   const [error, setError] = useState('');
@@ -22,8 +22,9 @@ const SignUp = () => {
     setError('');
 
     try {
+      // PERBAIKAN: Gunakan email asli untuk pendaftaran
       const { data, error } = await signUp({
-        email: phone + '@warungnandacitra.app', // Gunakan nomor HP sebagai email unik
+        email: email,
         password: pin,
         options: {
           data: {
@@ -36,10 +37,11 @@ const SignUp = () => {
       if (error) throw error;
       
       // Redirect ke halaman login setelah berhasil mendaftar
+      alert('Pendaftaran berhasil! Silakan login dengan email dan PIN Anda.');
       navigate('/login');
 
     } catch (error) {
-      setError(error.message || 'Gagal mendaftar. Silakan coba lagi.');
+      setError(error.message || 'Gagal mendaftar. Pastikan email belum terdaftar.');
     } finally {
       setLoading(false);
     }
@@ -58,6 +60,18 @@ const SignUp = () => {
               id="name"
               value={name}
               onChange={(e) => setName(e.target.value)}
+              className="w-full px-3 py-2 border rounded-md"
+              required
+            />
+          </div>
+          {/* TAMBAHKAN: Kolom input untuk email */}
+          <div className="mb-4">
+            <label className="block text-gray-700 mb-2" htmlFor="email">Alamat Email</label>
+            <input
+              type="email"
+              id="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               className="w-full px-3 py-2 border rounded-md"
               required
             />
