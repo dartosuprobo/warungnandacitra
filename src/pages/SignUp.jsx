@@ -4,9 +4,9 @@ import { useAuth } from '../context/AuthContext';
 
 const SignUp = () => {
   const [name, setName] = useState('');
-  const [email, setEmail] = useState(''); // Tambahkan state untuk email
+  const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [pin, setPin] = useState('');
+  const [password, setPassword] = useState(''); // Ganti pin menjadi password
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
@@ -14,18 +14,15 @@ const SignUp = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (pin.length !== 6) {
-      setError('PIN harus 6 digit.');
-      return;
-    }
+    // Hapus validasi PIN
     setLoading(true);
     setError('');
 
     try {
-      // PERBAIKAN: Gunakan email asli untuk pendaftaran
+      // Gunakan password, bukan pin
       const { data, error } = await signUp({
         email: email,
-        password: pin,
+        password: password,
         options: {
           data: {
             name: name,
@@ -36,12 +33,12 @@ const SignUp = () => {
 
       if (error) throw error;
       
-      // Redirect ke halaman login setelah berhasil mendaftar
-      alert('Pendaftaran berhasil! Silakan login dengan email dan PIN Anda.');
+      alert('Pendaftaran berhasil! Silakan login dengan email dan password Anda.');
       navigate('/login');
 
     } catch (error) {
-      setError(error.message || 'Gagal mendaftar. Pastikan email belum terdaftar.');
+      // Berikan pesan error yang lebih umum
+      setError(error.message || 'Gagal mendaftar. Pastikan email belum terdaftar dan password kuat.');
     } finally {
       setLoading(false);
     }
@@ -64,7 +61,6 @@ const SignUp = () => {
               required
             />
           </div>
-          {/* TAMBAHKAN: Kolom input untuk email */}
           <div className="mb-4">
             <label className="block text-gray-700 mb-2" htmlFor="email">Alamat Email</label>
             <input
@@ -87,15 +83,16 @@ const SignUp = () => {
               required
             />
           </div>
+          {/* Ganti input PIN menjadi Password */}
           <div className="mb-6">
-            <label className="block text-gray-700 mb-2" htmlFor="pin">PIN (6 digit)</label>
+            <label className="block text-gray-700 mb-2" htmlFor="password">Password</label>
             <input
               type="password"
-              id="pin"
-              maxLength="6"
-              value={pin}
-              onChange={(e) => setPin(e.target.value)}
+              id="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
               className="w-full px-3 py-2 border rounded-md"
+              placeholder="Minimal 6 karakter"
               required
             />
           </div>

@@ -1,11 +1,10 @@
-
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 const Login = () => {
-  const [phone, setPhone] = useState('');
-  const [pin, setPin] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState(''); // Ganti pin menjadi password
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
@@ -17,18 +16,12 @@ const Login = () => {
     setError('');
 
     try {
-      const { error } = await signIn({
-        email: `${phone}@warungnandacitra.app`,
-        password: pin,
-      });
-
+      // Gunakan email dan password untuk login
+      const { error } = await signIn({ email, password });
       if (error) throw error;
-
-      // Redirect ke halaman utama setelah berhasil login
-      navigate('/');
-
+      navigate('/'); // Redirect ke halaman utama setelah berhasil login
     } catch (error) {
-      setError(error.message || 'Nomor HP atau PIN salah.');
+      setError(error.message || 'Email atau password salah.');
     } finally {
       setLoading(false);
     }
@@ -41,24 +34,24 @@ const Login = () => {
         {error && <p className="bg-red-100 text-red-700 p-3 rounded-md mb-4">{error}</p>}
         <form onSubmit={handleSubmit}>
           <div className="mb-4">
-            <label className="block text-gray-700 mb-2" htmlFor="phone">Nomor HP</label>
+            <label className="block text-gray-700 mb-2" htmlFor="email">Alamat Email</label>
             <input
-              type="tel"
-              id="phone"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
+              type="email"
+              id="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               className="w-full px-3 py-2 border rounded-md"
               required
             />
           </div>
+          {/* Ganti input PIN menjadi Password */}
           <div className="mb-6">
-            <label className="block text-gray-700 mb-2" htmlFor="pin">PIN (6 digit)</label>
+            <label className="block text-gray-700 mb-2" htmlFor="password">Password</label>
             <input
               type="password"
-              id="pin"
-              maxLength="6"
-              value={pin}
-              onChange={(e) => setPin(e.target.value)}
+              id="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
               className="w-full px-3 py-2 border rounded-md"
               required
             />
@@ -68,7 +61,7 @@ const Login = () => {
             disabled={loading}
             className="w-full bg-primary text-white py-2 rounded-md hover:bg-orange-600 transition-colors disabled:bg-gray-400"
           >
-            {loading ? 'Masuk...' : 'Login'}
+            {loading ? 'Login...' : 'Login'}
           </button>
         </form>
         <p className="text-center mt-4">
