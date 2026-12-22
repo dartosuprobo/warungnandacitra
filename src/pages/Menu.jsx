@@ -87,10 +87,10 @@ const Menu = () => {
       </section>
 
       {/* Categories Section */}
-      <section className="py-8 px-4 sm:px-8 bg-gray-50 z-10">
-        <h2 className="text-3xl font-bold text-center mb-8 text-gray-800">Pilih Kategori</h2>
-        {/* PERUBAHAN DI SINI: Kembali menggunakan overflow-x-auto dan menghapus flex-wrap */}
-        <div className="flex justify-center gap-4 overflow-x-auto pb-4">
+      <section className="py-8 bg-gray-50 z-10">
+        <h2 className="text-3xl font-bold text-center mb-8 text-gray-800 px-4">Pilih Kategori</h2>
+        {/* PERUBAHAN FINAL DI SINI: Menghapus justify-center, menambahkan px-4 */}
+        <div className="flex items-center gap-4 overflow-x-auto pb-4 px-4">
           {categories.map(category => (
             <div 
               key={category} 
