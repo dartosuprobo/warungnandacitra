@@ -27,7 +27,7 @@ const Profile = () => {
     setLoading(true);
     setMessage('');
     try {
-      const { error } = await updateProfile({ name, address });
+      const { error } = await updateProfile({ name, phone, address });
       if (error) throw error;
       setMessage('Profil berhasil diperbarui!');
     } catch (error) {
@@ -86,8 +86,9 @@ const Profile = () => {
             <input
               type="tel"
               value={phone}
-              disabled
-              className="w-full px-3 py-2 border rounded-md bg-gray-200"
+              onChange={(e) => setPhone(e.target.value)}
+              autoComplete="tel"
+              className="w-full px-3 py-2 border rounded-md"
             />
           </div>
           <div className="mb-6">
