@@ -2,22 +2,32 @@ import React, { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabaseClient';
 import { useCart } from '../context/CartContext';
 import ProductImage from '../components/ProductImage';
+import PromoSlider from '../components/PromoSlider';
 import { FaPlus, FaUtensils, FaGlassCheers, FaDrumstickBite, FaThLarge } from 'react-icons/fa';
 
 const ProductCard = ({ item, onAddToCart }) => {
+  const regularPrice = Number(item.price);
+  const promoPrice = Number(item.promo_price);
+  const isPromo = Number.isFinite(promoPrice) && promoPrice > 0 && promoPrice < regularPrice;
+  const currentPrice = isPromo ? promoPrice : regularPrice;
+
   return (
     <article className="group overflow-hidden rounded-3xl border border-stone-100 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-stone-900/10">
       <div className="relative h-36 overflow-hidden bg-orange-50 sm:h-44">
-        <ProductImage name={item.name} className="h-full w-full transition-transform duration-500 group-hover:scale-105" />
+        <ProductImage name={item.name} imageUrl={item.image_url} className="h-full w-full transition-transform duration-500 group-hover:scale-105" />
+        {isPromo && <span className="absolute left-2 top-2 rounded-full bg-red-600 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-white shadow">Promo</span>}
       </div>
       <div className="p-3.5 sm:p-4">
         <h3 className="line-clamp-2 min-h-12 text-sm font-bold leading-6 text-stone-800 sm:text-base" title={item.name}>{item.name}</h3>
         <div className="mt-2 flex items-center justify-between gap-2">
-          <p className="text-base font-extrabold text-primary sm:text-lg">Rp {item.price.toLocaleString('id-ID')}</p>
+          <div className="min-w-0">
+            <p className="text-base font-extrabold text-primary sm:text-lg">Rp {currentPrice.toLocaleString('id-ID')}</p>
+            {isPromo && <p className="text-xs font-medium text-stone-400 line-through">Rp {regularPrice.toLocaleString('id-ID')}</p>}
+          </div>
           <button
             type="button"
             aria-label={`Tambah ${item.name} ke keranjang`}
-            onClick={() => onAddToCart(item)}
+            onClick={() => onAddToCart({ ...item, price: currentPrice })}
             className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-orange-100 text-primary transition hover:scale-105 hover:bg-primary hover:text-white">
             <FaPlus size={14} />
           </button>
@@ -120,7 +130,7 @@ const Menu = () => {
                 type="button"
                 aria-pressed={selected}
                 onClick={() => setSelectedCategory(category)}
-                className={`flex min-w-[124px] items-center gap-3 rounded-2xl border px-4 py-3 text-left transition sm:min-w-0 ${selected ? 'border-orange-200 bg-orange-50 text-primary shadow-sm' : 'border-stone-100 bg-white text-stone-700 hover:border-orange-100 hover:bg-orange-50/60'}`}
+                className={`flex w-max shrink-0 items-center gap-3 rounded-2xl border px-4 py-3 text-left transition ${selected ? 'border-orange-200 bg-orange-50 text-primary shadow-sm' : 'border-stone-100 bg-white text-stone-700 hover:border-orange-100 hover:bg-orange-50/60'}`}
               >
                 <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${selected ? 'bg-primary text-white' : 'bg-stone-100 text-stone-500'}`}>
                   <CategoryIcon size={18} />
@@ -131,6 +141,8 @@ const Menu = () => {
           })}
         </div>
       </section>
+
+      <PromoSlider />
 
       <section id="menu" className="mx-auto max-w-7xl scroll-mt-24 px-4 pb-12 sm:px-6 lg:px-8">
         <div className="mb-5 flex items-end justify-between gap-4">

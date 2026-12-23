@@ -1,5 +1,12 @@
 # React + Vite
 
+## Pengaturan etalase Supabase
+
+Sebelum fitur pengaturan admin dirilis, jalankan SQL pada
+`supabase/migrations/20261223200000_storefront_settings_and_promos.sql`
+di Supabase Dashboard → SQL Editor. Migrasi ini menambahkan harga promo,
+foto produk, biaya layanan, pengaturan warung, serta akses unggah foto admin.
+
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
 Currently, two official plugins are available:

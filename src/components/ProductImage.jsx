@@ -94,9 +94,10 @@ const getPhoto = (name) => {
   return photos.meal;
 };
 
-const ProductImage = ({ name, className = '' }) => {
+const ProductImage = ({ name, imageUrl, className = '' }) => {
   const [failed, setFailed] = useState(false);
   const photo = getPhoto(name);
+  const imageSource = imageUrl || photo.src;
 
   if (failed) {
     return (
@@ -109,23 +110,25 @@ const ProductImage = ({ name, className = '' }) => {
   return (
     <figure role="group" aria-label={`Foto ${name}`} className={`relative isolate overflow-hidden bg-stone-100 ${className}`}>
       <img
-        src={photo.src}
+        src={imageSource}
         alt={name}
         loading="lazy"
         decoding="async"
         onError={() => setFailed(true)}
         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
       />
-      <figcaption className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-1 bg-stone-950/65 px-2 py-1.5 text-[9px] font-medium text-white backdrop-blur-[2px]">
-        <a href={photo.source} target="_blank" rel="noopener noreferrer" className="truncate hover:underline">
-          Foto: {photo.creator}
-        </a>
-        {photo.license && (
-          <a href={photo.licenseUrl} target="_blank" rel="noopener noreferrer" className="shrink-0 rounded bg-white/15 px-1.5 py-0.5 hover:bg-white/25">
-            {photo.license}
+      {!imageUrl && (
+        <figcaption className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-1 bg-stone-950/65 px-2 py-1.5 text-[9px] font-medium text-white backdrop-blur-[2px]">
+          <a href={photo.source} target="_blank" rel="noopener noreferrer" className="truncate hover:underline">
+            Foto: {photo.creator}
           </a>
-        )}
-      </figcaption>
+          {photo.license && (
+            <a href={photo.licenseUrl} target="_blank" rel="noopener noreferrer" className="shrink-0 rounded bg-white/15 px-1.5 py-0.5 hover:bg-white/25">
+              {photo.license}
+            </a>
+          )}
+        </figcaption>
+      )}
     </figure>
   );
 };

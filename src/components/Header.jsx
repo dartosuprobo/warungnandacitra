@@ -3,10 +3,12 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import { FaUser, FaShoppingBag, FaAngleDown, FaSignOutAlt } from 'react-icons/fa';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
+import { useStoreSettings } from '../context/StoreSettingsContext';
 
 const Header = () => {
   const { cartItems } = useCart();
   const { user, profile, signOut } = useAuth();
+  const { settings } = useStoreSettings();
   const navigate = useNavigate();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
@@ -22,7 +24,7 @@ const Header = () => {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:h-[76px] lg:px-8">
         <NavLink to="/" className="flex min-w-0 items-center gap-2.5">
           <img src="/logo.svg" alt="" className="h-9 w-9 shrink-0" />
-          <span className="truncate text-base font-extrabold tracking-tight text-stone-800 sm:text-lg lg:text-xl">Warung Nanda Citra</span>
+          <span className="truncate text-base font-extrabold tracking-tight text-stone-800 sm:text-lg lg:text-xl">{settings.store_name}</span>
         </NavLink>
 
         <nav className="hidden items-center gap-2 md:flex" aria-label="Navigasi utama">

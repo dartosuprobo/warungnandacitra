@@ -8,6 +8,25 @@
 @tailwind components;
 @tailwind utilities;
 
+@keyframes promo-image-motion {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.09);
+  }
+}
+
+.promo-image-motion {
+  animation: promo-image-motion 8s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .promo-image-motion {
+    animation: none;
+  }
+}
+
 @layer base {
   :root {
     font-family: Inter, sans-serif;

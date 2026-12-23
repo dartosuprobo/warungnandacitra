@@ -4,6 +4,8 @@ import { supabase } from '../lib/supabaseClient';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { FiRefreshCw } from 'react-icons/fi';
+import AdminProductSettings from '../components/AdminProductSettings';
+import StoreSettingsForm from '../components/StoreSettingsForm';
 
 const statusColors = {
   Menunggu: 'bg-yellow-100 text-yellow-800 border-yellow-300',
@@ -59,8 +61,8 @@ const AdminDashboard = () => {
       const { data, error } = await supabase
         .from('orders')
         .select(`
-          id, created_at, order_number, status, delivery_address, delivery_latitude, delivery_longitude,
-          order_items ( quantity, products ( name, price ) )
+          id, created_at, order_number, status, service_fee, delivery_address, delivery_latitude, delivery_longitude,
+          order_items ( quantity, price, products ( name, price ) )
         `)
         .order('created_at', { ascending: true }); // Urutkan dari yang paling lama
 
@@ -143,7 +145,12 @@ const AdminDashboard = () => {
               const normalizedStatus = normalizeStatus(order.status);
               const orderItems = order.order_items ?? [];
               const nextStatus = getNextStatus(order.status);
-              const total = orderItems.reduce((sum, item) => sum + item.quantity * (item.products?.price ?? 0), 0);
+              const subtotal = orderItems.reduce(
+                (sum, item) => sum + item.quantity * (item.price ?? item.products?.price ?? 0),
+                0
+              );
+              const serviceFee = Number(order.service_fee) || 0;
+              const total = subtotal + serviceFee;
 
               return (
                 <div key={order.id} className={`rounded-3xl border border-stone-100 bg-white p-4 shadow-sm transition hover:shadow-lg sm:p-5 border-l-4 ${(statusColors[normalizedStatus] ?? statusColors.Selesai).replace('bg-', 'border-').replace('-100', '-400')}`}>
@@ -182,13 +189,17 @@ const AdminDashboard = () => {
                       {orderItems.map((item, index) => (
                         <li key={index} className="flex justify-between text-gray-700">
                           <span>{item.quantity}x {item.products?.name ?? 'Produk tidak ditemukan'}</span>
-                          <span className="font-medium">Rp {(item.quantity * (item.products?.price ?? 0)).toLocaleString('id-ID')}</span>
+                          <span className="font-medium">Rp {(item.quantity * (item.price ?? item.products?.price ?? 0)).toLocaleString('id-ID')}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
 
                   <div className="mt-3 border-t border-gray-200 pt-3 flex justify-between items-center">
+                    <span className="font-bold text-sm text-stone-800">Biaya layanan</span>
+                    <span className="text-sm font-semibold text-stone-700">Rp {serviceFee.toLocaleString('id-ID')}</span>
+                  </div>
+                  <div className="mt-2 flex justify-between items-center">
                     <span className="font-bold text-sm text-stone-800">Total</span>
                     <span className="text-base font-extrabold text-stone-900">Rp {total.toLocaleString('id-ID')}</span>
                   </div>
@@ -214,6 +225,11 @@ const AdminDashboard = () => {
                 <p className="mt-2 text-stone-500">Semua pesanan sudah selesai. Menunggu pesanan baru masuk.</p>
             </div>
         )}
+
+         <div className="mt-8 grid gap-6">
+           <StoreSettingsForm />
+           <AdminProductSettings />
+         </div>
       </div>
     </div>
   );

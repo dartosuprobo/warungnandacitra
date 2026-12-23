@@ -4,6 +4,7 @@ import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabaseClient';
 import ProductImage from '../components/ProductImage';
+import { useStoreSettings } from '../context/StoreSettingsContext';
 import { FaTrash, FaPlus, FaMinus } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import { FiShoppingCart, FiBox } from 'react-icons/fi';
@@ -12,12 +13,13 @@ const MyOrders = () => {
   const { cartItems, addToCart, removeFromCart, clearCart } = useCart();
   const { user, profile } = useAuth();
   const navigate = useNavigate();
+  const { settings } = useStoreSettings();
   const [pastOrders, setPastOrders] = useState([]);
   const [loadingHistory, setLoadingHistory] = useState(false);
 
   const subtotal = cartItems.reduce((total, item) => total + item.price * item.quantity, 0);
-  const deliveryFee = 2000;
-  const total = subtotal + deliveryFee;
+  const serviceFee = Number(settings.service_fee) || 0;
+  const total = subtotal + serviceFee;
 
   useEffect(() => {
     const fetchPastOrders = async () => {
@@ -74,6 +76,7 @@ const MyOrders = () => {
         .insert({
           order_number: orderNumberData,
           user_id: user.id,
+          service_fee: serviceFee,
           delivery_address: deliveryAddress,
           delivery_latitude: hasDeliveryCoordinates ? Number(profile.latitude) : null,
           delivery_longitude: hasDeliveryCoordinates ? Number(profile.longitude) : null,
@@ -129,7 +132,7 @@ const MyOrders = () => {
           <h2 className="mb-6 text-xl font-extrabold text-stone-900 sm:text-2xl">Ringkasan</h2>
           <div className="space-y-4">
             <div className="flex justify-between text-sm text-stone-600"><span>Subtotal</span><span>Rp {subtotal.toLocaleString('id-ID')}</span></div>
-            <div className="flex justify-between text-sm text-stone-600"><span>Biaya Layanan</span><span>Rp {deliveryFee.toLocaleString('id-ID')}</span></div>
+            <div className="flex justify-between text-sm text-stone-600"><span>Biaya Layanan</span><span>Rp {serviceFee.toLocaleString('id-ID')}</span></div>
             <div className="border-t my-4"></div>
             <div className="flex justify-between text-lg font-extrabold text-stone-900"><span>Total</span><span>Rp {total.toLocaleString('id-ID')}</span></div>
           </div>
@@ -182,6 +185,16 @@ const MyOrders = () => {
                     </li>
                   ))}
                 </ul>
+                <div className="mt-3 border-t border-stone-100 pt-3 text-sm">
+                  <div className="flex justify-between text-stone-500">
+                    <span>Biaya layanan</span>
+                    <span>Rp {(Number(order.service_fee) || 0).toLocaleString('id-ID')}</span>
+                  </div>
+                  <div className="mt-1 flex justify-between font-extrabold text-stone-900">
+                    <span>Total</span>
+                    <span>Rp {(order.order_items.reduce((sum, item) => sum + item.price * item.quantity, 0) + (Number(order.service_fee) || 0)).toLocaleString('id-ID')}</span>
+                  </div>
+                </div>
               </div>
             ))}
           </div>

@@ -11,28 +11,46 @@ import SignUp from './pages/SignUp';
 import Profile from './pages/Profile';
 import { CartProvider } from './context/CartContext';
 import { AuthProvider } from './context/AuthContext';
+import { StoreSettingsProvider, useStoreSettings } from './context/StoreSettingsContext';
+import WhatsAppButton from './components/WhatsAppButton';
+
+const AppLayout = () => {
+  const { error: settingsError } = useStoreSettings();
+
+  return (
+    <Router>
+      {settingsError && (
+        <div role="alert" className="bg-red-50 px-4 py-2 text-center text-xs font-medium text-red-700 sm:text-sm">
+          Gagal memuat pengaturan warung: {settingsError}
+        </div>
+      )}
+      <div className="min-h-screen bg-[#fffaf4] font-sans text-stone-800">
+        <Header />
+        <main className="pb-24 md:pb-0">
+          <Routes>
+            <Route path="/" element={<Menu />} />
+            <Route path="/antrian" element={<Queue />} />
+            <Route path="/pesanan-saya" element={<MyOrders />} />
+            <Route path="/admin" element={<Admin />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/signup" element={<SignUp />} />
+            <Route path="/profil" element={<Profile />} />
+          </Routes>
+        </main>
+        <BottomNav />
+        <WhatsAppButton />
+      </div>
+    </Router>
+  );
+};
 
 function App() {
   return (
     <AuthProvider>
       <CartProvider>
-        <Router>
-          <div className="min-h-screen bg-[#fffaf4] font-sans text-stone-800">
-            <Header />
-            <main className="pb-24 md:pb-0">
-              <Routes>
-                <Route path="/" element={<Menu />} />
-                <Route path="/antrian" element={<Queue />} />
-                <Route path="/pesanan-saya" element={<MyOrders />} />
-                <Route path="/admin" element={<Admin />} />
-                <Route path="/login" element={<Login />} />
-                <Route path="/signup" element={<SignUp />} />
-                <Route path="/profil" element={<Profile />} />
-              </Routes>
-            </main>
-            <BottomNav />
-          </div>
-        </Router>
+        <StoreSettingsProvider>
+          <AppLayout />
+        </StoreSettingsProvider>
       </CartProvider>
     </AuthProvider>
   );
