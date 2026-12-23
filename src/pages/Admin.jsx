@@ -12,6 +12,19 @@ const statusColors = {
   Selesai: 'bg-gray-100 text-gray-800 border-gray-300',
 };
 
+const normalizeStatus = (status) => {
+  const normalized = String(status ?? '').trim().toLowerCase();
+  const statuses = {
+    menunggu: 'Menunggu',
+    dimasak: 'Dimasak',
+    siap: 'Siap diambil',
+    'siap diambil': 'Siap diambil',
+    selesai: 'Selesai',
+  };
+
+  return statuses[normalized] ?? null;
+};
+
 const Admin = () => {
   const { user, profile, profileLoading, profileError } = useAuth();
 
@@ -101,9 +114,11 @@ const AdminDashboard = () => {
 
   const getNextStatus = (currentStatus) => {
     const sequence = ['Menunggu', 'Dimasak', 'Siap diambil', 'Selesai'];
-    const currentIndex = sequence.indexOf(currentStatus);
+    const currentIndex = sequence.indexOf(normalizeStatus(currentStatus));
     return sequence[currentIndex + 1] || null;
   };
+
+  const activeOrders = orders.filter(order => normalizeStatus(order.status) !== 'Selesai');
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 font-sans bg-gray-50 min-h-screen">
@@ -121,12 +136,14 @@ const AdminDashboard = () => {
 
         {!loading && !error && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {orders.filter(o => o.status !== 'Selesai').map(order => {
+            {activeOrders.map(order => {
+              const normalizedStatus = normalizeStatus(order.status);
+              const orderItems = order.order_items ?? [];
               const nextStatus = getNextStatus(order.status);
-              const total = order.order_items.reduce((sum, item) => sum + item.quantity * item.products.price, 0);
+              const total = orderItems.reduce((sum, item) => sum + item.quantity * (item.products?.price ?? 0), 0);
 
               return (
-                <div key={order.id} className={`bg-white p-5 rounded-xl shadow-md border-l-4 ${statusColors[order.status].replace('bg-', 'border-').replace('-100', '-400')}`}>
+                <div key={order.id} className={`bg-white p-5 rounded-xl shadow-md border-l-4 ${(statusColors[normalizedStatus] ?? statusColors.Selesai).replace('bg-', 'border-').replace('-100', '-400')}`}>
                   <div className="flex justify-between items-start">
                     <div>
                       <h2 className="text-xl font-bold text-gray-900">#{order.order_number}</h2>
@@ -134,17 +151,17 @@ const AdminDashboard = () => {
                         {new Date(order.created_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}
                       </p>
                     </div>
-                    <span className={`text-xs font-bold capitalize px-3 py-1 rounded-full ${statusColors[order.status]}`}>
-                      {order.status}
+                    <span className={`text-xs font-bold capitalize px-3 py-1 rounded-full ${statusColors[normalizedStatus] ?? statusColors.Selesai}`}>
+                      {normalizedStatus ?? order.status ?? 'Status tidak tersedia'}
                     </span>
                   </div>
                   
                   <div className="mt-4 border-t border-gray-200 pt-3">
                     <ul className="space-y-2 text-sm">
-                      {order.order_items.map((item, index) => (
+                      {orderItems.map((item, index) => (
                         <li key={index} className="flex justify-between text-gray-700">
-                          <span>{item.quantity}x {item.products.name}</span>
-                          <span className="font-medium">Rp {(item.quantity * item.products.price).toLocaleString('id-ID')}</span>
+                          <span>{item.quantity}x {item.products?.name ?? 'Produk tidak ditemukan'}</span>
+                          <span className="font-medium">Rp {(item.quantity * (item.products?.price ?? 0)).toLocaleString('id-ID')}</span>
                         </li>
                       ))}
                     </ul>
@@ -170,7 +187,7 @@ const AdminDashboard = () => {
             })}
           </div>
         )}
-         {!loading && orders.filter(o => o.status !== 'Selesai').length === 0 && (
+         {!loading && activeOrders.length === 0 && (
             <div className="text-center py-20 px-6 bg-white rounded-2xl shadow-sm border border-gray-200 col-span-full">
                 <h2 className="mt-6 text-2xl font-bold text-gray-800">Tidak Ada Pesanan Aktif</h2>
                 <p className="mt-2 text-gray-500">Semua pesanan sudah selesai. Menunggu pesanan baru masuk.</p>
