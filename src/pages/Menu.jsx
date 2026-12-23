@@ -1,18 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabaseClient';
 import { useCart } from '../context/CartContext';
+import ProductImage from '../components/ProductImage';
 import { FaPlus, FaUtensils, FaGlassCheers, FaDrumstickBite, FaThLarge } from 'react-icons/fa';
 
 const ProductCard = ({ item, onAddToCart }) => {
-  const getImageUrl = (name) => {
-    const seed = name.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
-    return `https://picsum.photos/seed/${seed}/400/300`;
-  };
-
   return (
     <article className="group overflow-hidden rounded-3xl border border-stone-100 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-stone-900/10">
       <div className="relative h-36 overflow-hidden bg-orange-50 sm:h-44">
-        <img src={getImageUrl(item.name)} alt={item.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+        <ProductImage name={item.name} className="h-full w-full transition-transform duration-500 group-hover:scale-105" />
       </div>
       <div className="p-3.5 sm:p-4">
         <h3 className="line-clamp-2 min-h-12 text-sm font-bold leading-6 text-stone-800 sm:text-base" title={item.name}>{item.name}</h3>

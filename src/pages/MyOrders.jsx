@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabaseClient';
+import ProductImage from '../components/ProductImage';
 import { FaTrash, FaPlus, FaMinus } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import { FiShoppingCart, FiBox } from 'react-icons/fi';
@@ -106,7 +107,7 @@ const MyOrders = () => {
       <div className="lg:col-span-2 space-y-4">
         {cartItems.map(item => (
           <div key={item.id} className="flex items-center rounded-3xl border border-stone-100 bg-white p-3 shadow-sm sm:p-4">
-            <img src={`https://picsum.photos/seed/${item.id}/100/100`} alt={item.name} className="h-16 w-16 rounded-2xl object-cover sm:h-20 sm:w-20 lg:h-24 lg:w-24"/>
+            <ProductImage name={item.name} className="h-16 w-16 shrink-0 rounded-2xl sm:h-20 sm:w-20 lg:h-24 lg:w-24" />
             <div className="mx-3 min-w-0 flex-grow sm:mx-4">
               <h3 className="truncate font-bold text-stone-800 sm:text-lg">{item.name}</h3>
               <p className="mt-1 text-sm font-semibold text-primary">Rp {item.price.toLocaleString('id-ID')}</p>
