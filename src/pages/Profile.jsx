@@ -1,7 +1,9 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+
+const LocationPicker = lazy(() => import('../components/LocationPicker'));
 
 const Profile = () => {
   const { user, profile, profileLoading, profileError, reloadProfile, updateProfile, signOut } = useAuth();
@@ -9,6 +11,8 @@ const Profile = () => {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
+  const [latitude, setLatitude] = useState(null);
+  const [longitude, setLongitude] = useState(null);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
 
@@ -19,6 +23,8 @@ const Profile = () => {
       setName(profile.name || '');
       setPhone(profile.phone || '');
       setAddress(profile.address || '');
+      setLatitude(profile.latitude ?? null);
+      setLongitude(profile.longitude ?? null);
     }
   }, [user, profile, navigate]);
 
@@ -27,7 +33,7 @@ const Profile = () => {
     setLoading(true);
     setMessage('');
     try {
-      const { error } = await updateProfile({ name, phone, address });
+      const { error } = await updateProfile({ name, phone, address, latitude, longitude });
       if (error) throw error;
       setMessage('Profil berhasil diperbarui!');
     } catch (error) {
@@ -99,6 +105,19 @@ const Profile = () => {
               className="w-full px-3 py-2 border rounded-md"
               rows="3"
             ></textarea>
+          </div>
+          <div className="mb-6">
+            <label className="mb-2 block text-gray-700">Titik Lokasi Rumah</label>
+            <Suspense fallback={<p className="py-8 text-center text-gray-500">Memuat peta...</p>}>
+              <LocationPicker
+                latitude={latitude}
+                longitude={longitude}
+                onSelect={(nextLatitude, nextLongitude) => {
+                  setLatitude(nextLatitude);
+                  setLongitude(nextLongitude);
+                }}
+              />
+            </Suspense>
           </div>
           <button
             type="submit"

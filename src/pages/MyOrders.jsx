@@ -9,7 +9,7 @@ import { FiShoppingCart, FiBox } from 'react-icons/fi';
 
 const MyOrders = () => {
   const { cartItems, addToCart, removeFromCart, clearCart } = useCart();
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const navigate = useNavigate();
   const [pastOrders, setPastOrders] = useState([]);
   const [loadingHistory, setLoadingHistory] = useState(false);
@@ -52,13 +52,31 @@ const MyOrders = () => {
       return;
     }
 
+    const hasDeliveryCoordinates = profile?.latitude != null
+      && profile?.longitude != null
+      && Number.isFinite(Number(profile.latitude))
+      && Number.isFinite(Number(profile.longitude));
+    const deliveryAddress = profile?.address?.trim() || null;
+
+    if (!deliveryAddress && !hasDeliveryCoordinates) {
+      alert('Isi alamat atau pilih titik lokasi rumah di Profil sebelum membuat pesanan.');
+      navigate('/profil');
+      return;
+    }
+
     try {
       const { data: orderNumberData, error: rpcError } = await supabase.rpc('get_daily_order_number');
       if (rpcError) throw rpcError;
 
       const { data: orderData, error: orderError } = await supabase
         .from('orders')
-        .insert({ order_number: orderNumberData, user_id: user.id })
+        .insert({
+          order_number: orderNumberData,
+          user_id: user.id,
+          delivery_address: deliveryAddress,
+          delivery_latitude: hasDeliveryCoordinates ? Number(profile.latitude) : null,
+          delivery_longitude: hasDeliveryCoordinates ? Number(profile.longitude) : null,
+        })
         .select()
         .single();
       if (orderError) throw orderError;
@@ -142,6 +160,19 @@ const MyOrders = () => {
                   <span className={`px-3 py-1 text-sm font-bold rounded-full ${order.status === 'Selesai' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}`}>{order.status}</span>
                 </div>
                 <p className="text-sm text-gray-500">{new Date(order.created_at).toLocaleString('id-ID')}</p>
+                {order.delivery_address && (
+                  <p className="mt-2 text-sm text-gray-600">Alamat pengiriman: {order.delivery_address}</p>
+                )}
+                {order.delivery_latitude != null && order.delivery_longitude != null && (
+                  <a
+                    href={`https://www.google.com/maps?q=${order.delivery_latitude},${order.delivery_longitude}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-1 inline-block text-sm text-primary hover:underline"
+                  >
+                    Lihat titik pengiriman
+                  </a>
+                )}
                 <ul className="mt-2 space-y-1">
                   {order.order_items.map(item => (
                     <li key={item.id} className="flex justify-between text-sm">

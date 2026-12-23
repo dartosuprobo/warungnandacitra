@@ -59,7 +59,7 @@ const AdminDashboard = () => {
       const { data, error } = await supabase
         .from('orders')
         .select(`
-          id, created_at, order_number, status,
+          id, created_at, order_number, status, delivery_address, delivery_latitude, delivery_longitude,
           order_items ( quantity, products ( name, price ) )
         `)
         .order('created_at', { ascending: true }); // Urutkan dari yang paling lama
@@ -155,6 +155,24 @@ const AdminDashboard = () => {
                       {normalizedStatus ?? order.status ?? 'Status tidak tersedia'}
                     </span>
                   </div>
+
+                  {(order.delivery_address || (order.delivery_latitude != null && order.delivery_longitude != null)) && (
+                    <div className="mt-3 border-t border-gray-200 pt-3 text-sm">
+                      {order.delivery_address && (
+                        <p className="text-gray-600">Alamat: {order.delivery_address}</p>
+                      )}
+                      {order.delivery_latitude != null && order.delivery_longitude != null && (
+                        <a
+                          href={`https://www.google.com/maps?q=${order.delivery_latitude},${order.delivery_longitude}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-1 inline-block font-medium text-primary hover:underline"
+                        >
+                          Buka titik pengiriman
+                        </a>
+                      )}
+                    </div>
+                  )}
                   
                   <div className="mt-4 border-t border-gray-200 pt-3">
                     <ul className="space-y-2 text-sm">
