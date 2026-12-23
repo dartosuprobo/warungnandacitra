@@ -42,6 +42,9 @@ const Header = () => {
             {dropdownOpen && (
               <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-20">
                 <NavLink to="/profil" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Profil</NavLink>
+                {profile?.is_admin && (
+                  <NavLink to="/admin" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Dasbor Admin</NavLink>
+                )}
                 <button onClick={handleLogout} className="w-full text-left block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Logout</button>
               </div>
             )}

@@ -1,6 +1,8 @@
 
 import React, { useEffect, useState, useCallback } from 'react';
 import { supabase } from '../lib/supabaseClient';
+import { Navigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import { FiRefreshCw } from 'react-icons/fi';
 
 const statusColors = {
@@ -11,6 +13,28 @@ const statusColors = {
 };
 
 const Admin = () => {
+  const { user, profile, profileLoading, profileError } = useAuth();
+
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (profileLoading) {
+    return <div className="p-8 text-center">Memuat akses admin...</div>;
+  }
+
+  if (profileError) {
+    return <div className="p-8 text-center text-red-600">{profileError}</div>;
+  }
+
+  if (!profile?.is_admin) {
+    return <Navigate to="/" replace />;
+  }
+
+  return <AdminDashboard />;
+};
+
+const AdminDashboard = () => {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
