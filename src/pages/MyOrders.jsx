@@ -105,18 +105,18 @@ const MyOrders = () => {
     <div className="grid grid-cols-1 lg:grid-cols-3 lg:gap-12">
       <div className="lg:col-span-2 space-y-4">
         {cartItems.map(item => (
-          <div key={item.id} className="flex items-center bg-white p-4 rounded-2xl shadow-sm border">
-            <img src={`https://picsum.photos/seed/${item.id}/100/100`} alt={item.name} className="w-20 h-20 lg:w-24 lg:h-24 rounded-xl object-cover"/>
-            <div className="flex-grow mx-4">
-              <h3 className="font-bold text-lg text-gray-800">{item.name}</h3>
-              <p className="text-sm text-gray-500">Rp {item.price.toLocaleString('id-ID')}</p>
+          <div key={item.id} className="flex items-center rounded-3xl border border-stone-100 bg-white p-3 shadow-sm sm:p-4">
+            <img src={`https://picsum.photos/seed/${item.id}/100/100`} alt={item.name} className="h-16 w-16 rounded-2xl object-cover sm:h-20 sm:w-20 lg:h-24 lg:w-24"/>
+            <div className="mx-3 min-w-0 flex-grow sm:mx-4">
+              <h3 className="truncate font-bold text-stone-800 sm:text-lg">{item.name}</h3>
+              <p className="mt-1 text-sm font-semibold text-primary">Rp {item.price.toLocaleString('id-ID')}</p>
             </div>
-            <div className="flex items-center gap-3">
-              <button onClick={() => removeFromCart(item.id)} className="p-2 rounded-full bg-gray-100 hover:bg-gray-200">
+            <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+              <button aria-label={`Kurangi ${item.name}`} onClick={() => removeFromCart(item.id)} className="grid h-9 w-9 place-items-center rounded-full bg-stone-100 text-stone-600 transition hover:bg-orange-100 hover:text-primary">
                 {item.quantity === 1 ? <FaTrash size={12} className="text-red-500" /> : <FaMinus size={12} />}
               </button>
               <span className="font-bold w-5 text-center">{item.quantity}</span>
-              <button onClick={() => addToCart(item)} className="p-2 rounded-full bg-gray-100 hover:bg-gray-200">
+              <button aria-label={`Tambah ${item.name}`} onClick={() => addToCart(item)} className="grid h-9 w-9 place-items-center rounded-full bg-stone-100 text-stone-600 transition hover:bg-orange-100 hover:text-primary">
                 <FaPlus size={12} />
               </button>
             </div>
@@ -124,15 +124,15 @@ const MyOrders = () => {
         ))}
       </div>
       <div className="lg:col-span-1 mt-8 lg:mt-0">
-        <div className="bg-white rounded-2xl shadow-sm border p-6 sticky top-28">
-          <h2 className="text-2xl font-bold mb-6">Ringkasan</h2>
+        <div className="sticky top-24 rounded-3xl border border-stone-100 bg-white p-5 shadow-sm sm:p-6">
+          <h2 className="mb-6 text-xl font-extrabold text-stone-900 sm:text-2xl">Ringkasan</h2>
           <div className="space-y-4">
-            <div className="flex justify-between text-gray-600"><span>Subtotal</span><span>Rp {subtotal.toLocaleString('id-ID')}</span></div>
-            <div className="flex justify-between text-gray-600"><span>Biaya Layanan</span><span>Rp {deliveryFee.toLocaleString('id-ID')}</span></div>
+            <div className="flex justify-between text-sm text-stone-600"><span>Subtotal</span><span>Rp {subtotal.toLocaleString('id-ID')}</span></div>
+            <div className="flex justify-between text-sm text-stone-600"><span>Biaya Layanan</span><span>Rp {deliveryFee.toLocaleString('id-ID')}</span></div>
             <div className="border-t my-4"></div>
-            <div className="flex justify-between text-xl font-bold"><span>Total</span><span>Rp {total.toLocaleString('id-ID')}</span></div>
+            <div className="flex justify-between text-lg font-extrabold text-stone-900"><span>Total</span><span>Rp {total.toLocaleString('id-ID')}</span></div>
           </div>
-          <button onClick={handleCreateOrder} className="w-full mt-8 py-4 bg-primary text-white font-bold text-lg rounded-full hover:bg-orange-600 transition-all">
+          <button onClick={handleCreateOrder} className="mt-8 min-h-12 w-full rounded-2xl bg-primary py-3.5 text-base font-bold text-white shadow-lg shadow-orange-900/15 transition hover:-translate-y-0.5 hover:bg-orange-600 sm:text-lg">
             {user ? 'Buat Pesanan' : 'Login untuk Memesan'}
           </button>
         </div>
@@ -141,9 +141,9 @@ const MyOrders = () => {
   );
 
   const renderOrderHistory = () => (
-    <div className="bg-white rounded-2xl shadow-sm border p-6">
-      <h2 className="text-2xl font-bold mb-6 flex items-center gap-3"><FiBox /> Riwayat Pesanan Saya</h2>
-      {loadingHistory ? <p>Memuat riwayat...</p> : 
+    <div className="rounded-3xl border border-stone-100 bg-white p-4 shadow-sm sm:p-6">
+      <h2 className="mb-6 flex items-center gap-3 text-xl font-extrabold text-stone-900 sm:text-2xl"><FiBox className="text-primary" /> Riwayat Pesanan Saya</h2>
+      {loadingHistory ? <p className="py-8 text-center text-stone-500">Memuat riwayat...</p> :
         pastOrders.length === 0 ? (
           <div className="text-center py-10">
             <p className="text-gray-500">Anda belum pernah membuat pesanan.</p>
@@ -154,12 +154,12 @@ const MyOrders = () => {
         ) : (
           <div className="space-y-6">
             {pastOrders.map(order => (
-              <div key={order.id} className="border-b pb-4">
+              <div key={order.id} className="border-b border-stone-100 pb-5 last:border-0">
                 <div className="flex justify-between items-center mb-2">
-                  <span className="font-bold text-lg">Pesanan #{order.order_number}</span>
-                  <span className={`px-3 py-1 text-sm font-bold rounded-full ${order.status === 'Selesai' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}`}>{order.status}</span>
+                  <span className="font-bold text-stone-900 sm:text-lg">Pesanan #{order.order_number}</span>
+                  <span className={`rounded-full px-3 py-1 text-xs font-bold sm:text-sm ${order.status === 'Selesai' ? 'bg-emerald-50 text-emerald-700' : 'bg-orange-50 text-orange-700'}`}>{order.status}</span>
                 </div>
-                <p className="text-sm text-gray-500">{new Date(order.created_at).toLocaleString('id-ID')}</p>
+                <p className="text-xs text-stone-500 sm:text-sm">{new Date(order.created_at).toLocaleString('id-ID')}</p>
                 {order.delivery_address && (
                   <p className="mt-2 text-sm text-gray-600">Alamat pengiriman: {order.delivery_address}</p>
                 )}
@@ -190,11 +190,12 @@ const MyOrders = () => {
   );
 
   return (
-    <div className="bg-gray-50 min-h-screen font-sans">
-      <div className="container mx-auto px-4 py-8 lg:py-12">
-        <div className="mb-8 lg:mb-12 text-center lg:text-left">
-          <h1 className="text-4xl lg:text-5xl font-extrabold tracking-tight">{cartItems.length > 0 ? 'Keranjang Saya' : 'Pesanan Saya'}</h1>
-          <p className="mt-2 text-lg text-gray-500">{cartItems.length > 0 ? 'Selesaikan pesanan Anda.' : 'Lihat riwayat pesanan Anda di sini.'}</p>
+    <div className="min-h-screen bg-[#fffaf4] font-sans">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+        <div className="mb-7 sm:mb-10">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Belanja mudah</p>
+          <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-stone-900 sm:text-4xl lg:text-5xl">{cartItems.length > 0 ? 'Keranjang saya' : 'Pesanan saya'}</h1>
+          <p className="mt-2 text-sm text-stone-500 sm:text-base">{cartItems.length > 0 ? 'Selesaikan pesanan Anda.' : 'Lihat riwayat pesanan Anda di sini.'}</p>
         </div>
         {cartItems.length > 0 ? renderCart() : renderOrderHistory()}
       </div>

@@ -9,18 +9,19 @@ const BottomNav = () => {
   const { user } = useAuth();
   const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
-  const navLinkClasses = "flex flex-col items-center gap-1 text-gray-500";
-  const activeNavLinkClasses = "text-primary";
+  const navLinkClasses = "flex min-w-14 flex-col items-center gap-1 rounded-2xl px-3 py-1.5 text-stone-500 transition-colors";
+  const activeNavLinkClasses = "bg-orange-50 text-primary";
 
   return (
-    <nav className="sm:hidden fixed bottom-0 left-0 right-0 bg-white shadow-[0_-2px_10px_rgba(0,0,0,0.05)] flex justify-around p-2 z-10">
-      <NavLink to="/" className={({ isActive }) => `${navLinkClasses} ${isActive ? activeNavLinkClasses : ''}`}>
+    <nav aria-label="Navigasi bawah" className="fixed inset-x-0 bottom-0 z-40 border-t border-stone-200/80 bg-white/95 px-2 pt-2 shadow-[0_-8px_30px_rgba(41,37,36,0.08)] backdrop-blur-xl md:hidden" style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 0.5rem)' }}>
+      <div className="mx-auto flex max-w-lg items-center justify-around">
+      <NavLink to="/" end className={({ isActive }) => `${navLinkClasses} ${isActive ? activeNavLinkClasses : ''}`}>
         <FaHome size={22} />
-        <span className="text-xs">Home</span>
+        <span className="text-[11px] font-semibold">Beranda</span>
       </NavLink>
       <NavLink to="/antrian" className={({ isActive }) => `${navLinkClasses} ${isActive ? activeNavLinkClasses : ''}`}>
         <FaListAlt size={22} />
-        <span className="text-xs">Antrian</span>
+        <span className="text-[11px] font-semibold">Antrian</span>
       </NavLink>
       <NavLink to="/pesanan-saya" className={({ isActive }) => `${navLinkClasses} ${isActive ? activeNavLinkClasses : ''}`}>
         <div className="relative">
@@ -31,14 +32,15 @@ const BottomNav = () => {
             </span>
           )}
         </div>
-        <span className="text-xs">Pesanan</span>
+        <span className="text-[11px] font-semibold">Pesanan</span>
       </NavLink>
       {user && (
         <NavLink to="/profil" className={({ isActive }) => `${navLinkClasses} ${isActive ? activeNavLinkClasses : ''}`}>
           <FaUser size={22} />
-          <span className="text-xs">Profil</span>
+          <span className="text-[11px] font-semibold">Profil</span>
         </NavLink>
       )}
+      </div>
     </nav>
   );
 };

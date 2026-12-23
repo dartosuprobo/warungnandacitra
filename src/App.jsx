@@ -17,9 +17,9 @@ function App() {
     <AuthProvider>
       <CartProvider>
         <Router>
-          <div className="font-sans bg-light">
+          <div className="min-h-screen bg-[#fffaf4] font-sans text-stone-800">
             <Header />
-            <main className="pb-20 sm:pb-0">
+            <main className="pb-24 md:pb-0">
               <Routes>
                 <Route path="/" element={<Menu />} />
                 <Route path="/antrian" element={<Queue />} />

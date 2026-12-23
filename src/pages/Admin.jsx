@@ -121,21 +121,24 @@ const AdminDashboard = () => {
   const activeOrders = orders.filter(order => normalizeStatus(order.status) !== 'Selesai');
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 font-sans bg-gray-50 min-h-screen">
+    <div className="min-h-screen bg-[#fffaf4] p-4 font-sans sm:p-6 lg:p-8">
       <div className="max-w-7xl mx-auto">
-        <div className="flex justify-between items-center mb-6">
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-800">Dasbor Pesanan</h1>
-          <button onClick={fetchOrders} disabled={loading} className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 bg-white border rounded-lg hover:bg-gray-100 disabled:opacity-50">
+        <div className="mb-6 flex items-center justify-between gap-3 sm:mb-8">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-primary sm:text-xs">Kelola hari ini</p>
+            <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-stone-900 sm:text-3xl">Dasbor pesanan</h1>
+          </div>
+          <button onClick={fetchOrders} disabled={loading} className="flex min-h-10 items-center gap-2 rounded-xl border border-stone-200 bg-white px-3 text-xs font-semibold text-stone-700 transition hover:bg-stone-50 disabled:opacity-50 sm:px-4 sm:text-sm">
             <FiRefreshCw className={loading ? 'animate-spin' : ''} />
             <span>Segarkan</span>
           </button>
         </div>
 
-        {loading && <div className="text-center py-10">Memuat pesanan...</div>}
-        {error && <div className="text-center py-10 text-red-500 bg-red-100 p-4 rounded-lg">{error}</div>}
+        {loading && <div className="rounded-2xl bg-white py-10 text-center text-stone-500">Memuat pesanan...</div>}
+        {error && <div className="rounded-2xl border border-red-100 bg-red-50 p-4 py-6 text-center text-red-600">{error}</div>}
 
         {!loading && !error && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 lg:gap-5">
             {activeOrders.map(order => {
               const normalizedStatus = normalizeStatus(order.status);
               const orderItems = order.order_items ?? [];
@@ -143,15 +146,15 @@ const AdminDashboard = () => {
               const total = orderItems.reduce((sum, item) => sum + item.quantity * (item.products?.price ?? 0), 0);
 
               return (
-                <div key={order.id} className={`bg-white p-5 rounded-xl shadow-md border-l-4 ${(statusColors[normalizedStatus] ?? statusColors.Selesai).replace('bg-', 'border-').replace('-100', '-400')}`}>
+                <div key={order.id} className={`rounded-3xl border border-stone-100 bg-white p-4 shadow-sm transition hover:shadow-lg sm:p-5 border-l-4 ${(statusColors[normalizedStatus] ?? statusColors.Selesai).replace('bg-', 'border-').replace('-100', '-400')}`}>
                   <div className="flex justify-between items-start">
                     <div>
-                      <h2 className="text-xl font-bold text-gray-900">#{order.order_number}</h2>
-                      <p className="text-xs text-gray-500 mt-1">
+                      <h2 className="text-xl font-extrabold text-stone-900">#{order.order_number}</h2>
+                      <p className="mt-1 text-xs text-stone-500">
                         {new Date(order.created_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}
                       </p>
                     </div>
-                    <span className={`text-xs font-bold capitalize px-3 py-1 rounded-full ${statusColors[normalizedStatus] ?? statusColors.Selesai}`}>
+                    <span className={`rounded-full px-3 py-1 text-[10px] font-bold capitalize sm:text-xs ${statusColors[normalizedStatus] ?? statusColors.Selesai}`}>
                       {normalizedStatus ?? order.status ?? 'Status tidak tersedia'}
                     </span>
                   </div>
@@ -159,7 +162,7 @@ const AdminDashboard = () => {
                   {(order.delivery_address || (order.delivery_latitude != null && order.delivery_longitude != null)) && (
                     <div className="mt-3 border-t border-gray-200 pt-3 text-sm">
                       {order.delivery_address && (
-                        <p className="text-gray-600">Alamat: {order.delivery_address}</p>
+                        <p className="text-stone-600">Alamat: {order.delivery_address}</p>
                       )}
                       {order.delivery_latitude != null && order.delivery_longitude != null && (
                         <a
@@ -175,7 +178,7 @@ const AdminDashboard = () => {
                   )}
                   
                   <div className="mt-4 border-t border-gray-200 pt-3">
-                    <ul className="space-y-2 text-sm">
+                    <ul className="space-y-2 text-xs text-stone-700 sm:text-sm">
                       {orderItems.map((item, index) => (
                         <li key={index} className="flex justify-between text-gray-700">
                           <span>{item.quantity}x {item.products?.name ?? 'Produk tidak ditemukan'}</span>
@@ -186,15 +189,15 @@ const AdminDashboard = () => {
                   </div>
 
                   <div className="mt-3 border-t border-gray-200 pt-3 flex justify-between items-center">
-                    <span className="font-bold text-md text-gray-800">Total</span>
-                    <span className="font-bold text-lg text-gray-900">Rp {total.toLocaleString('id-ID')}</span>
+                    <span className="font-bold text-sm text-stone-800">Total</span>
+                    <span className="text-base font-extrabold text-stone-900">Rp {total.toLocaleString('id-ID')}</span>
                   </div>
 
                   {nextStatus && (
                     <div className="mt-4">
                       <button 
                         onClick={() => handleUpdateStatus(order.id, nextStatus)}
-                        className="w-full py-2.5 px-4 text-sm font-bold text-white bg-primary rounded-lg hover:bg-orange-600 transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary"
+                        className="min-h-11 w-full rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-orange-600"
                       >
                         Ubah ke "{nextStatus}"
                       </button>
@@ -206,9 +209,9 @@ const AdminDashboard = () => {
           </div>
         )}
          {!loading && activeOrders.length === 0 && (
-            <div className="text-center py-20 px-6 bg-white rounded-2xl shadow-sm border border-gray-200 col-span-full">
-                <h2 className="mt-6 text-2xl font-bold text-gray-800">Tidak Ada Pesanan Aktif</h2>
-                <p className="mt-2 text-gray-500">Semua pesanan sudah selesai. Menunggu pesanan baru masuk.</p>
+            <div className="col-span-full rounded-3xl border border-stone-100 bg-white px-6 py-16 text-center shadow-sm">
+                <h2 className="text-2xl font-bold text-stone-800">Tidak ada pesanan aktif</h2>
+                <p className="mt-2 text-stone-500">Semua pesanan sudah selesai. Menunggu pesanan baru masuk.</p>
             </div>
         )}
       </div>

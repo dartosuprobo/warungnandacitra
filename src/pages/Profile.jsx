@@ -53,18 +53,18 @@ const Profile = () => {
   }
 
   if (profileLoading) {
-    return <div className="p-8 text-center">Memuat profil...</div>;
+    return <div className="grid min-h-[60vh] place-items-center font-semibold text-primary">Memuat profil...</div>;
   }
 
   if (profileError || !profile) {
     return (
-      <div className="p-8 text-center">
+      <div className="mx-auto my-12 max-w-xl rounded-3xl border border-red-100 bg-white p-8 text-center shadow-sm">
         <p className="mb-4 text-red-600">
           {profileError || 'Profil belum ditemukan.'}
         </p>
         <button
           onClick={reloadProfile}
-          className="rounded-md bg-primary px-4 py-2 text-white hover:bg-orange-600"
+          className="min-h-11 rounded-xl bg-primary px-5 py-2.5 font-semibold text-white hover:bg-orange-600"
         >
           Coba Lagi
         </button>
@@ -73,42 +73,46 @@ const Profile = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-100 p-4 sm:p-8">
-      <div className="max-w-2xl mx-auto bg-white p-8 rounded-lg shadow-md">
-        <h2 className="text-2xl font-bold mb-6">Profil Saya</h2>
-        {message && <p className="bg-green-100 text-green-700 p-3 rounded-md mb-4">{message}</p>}
+    <div className="min-h-screen bg-[#fffaf4] px-4 py-8 sm:px-6 sm:py-12">
+      <div className="mx-auto max-w-3xl rounded-[2rem] border border-stone-100 bg-white p-5 shadow-xl shadow-stone-900/[0.05] sm:p-8 lg:p-10">
+        <div className="mb-7 border-b border-stone-100 pb-6">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Akun Anda</p>
+          <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-stone-900">Profil Saya</h2>
+          <p className="mt-2 text-sm text-stone-500">Pastikan informasi dan lokasi pengiriman Anda selalu benar.</p>
+        </div>
+        {message && <p role="status" className="mb-5 rounded-2xl bg-emerald-50 p-3.5 text-sm font-medium text-emerald-700">{message}</p>}
         <form onSubmit={handleUpdate}>
           <div className="mb-4">
-            <label className="block text-gray-700 mb-2">Nama</label>
+            <label className="mb-2 block text-sm font-semibold text-stone-700">Nama</label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-3 py-2 border rounded-md"
+              className="min-h-12 w-full rounded-xl border border-stone-200 bg-stone-50 px-4 py-3 text-sm"
             />
           </div>
           <div className="mb-4">
-            <label className="block text-gray-700 mb-2">Nomor HP</label>
+            <label className="mb-2 block text-sm font-semibold text-stone-700">Nomor HP</label>
             <input
               type="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               autoComplete="tel"
-              className="w-full px-3 py-2 border rounded-md"
+              className="min-h-12 w-full rounded-xl border border-stone-200 bg-stone-50 px-4 py-3 text-sm"
             />
           </div>
           <div className="mb-6">
-            <label className="block text-gray-700 mb-2">Alamat</label>
+            <label className="mb-2 block text-sm font-semibold text-stone-700">Alamat</label>
             <textarea
               value={address}
               onChange={(e) => setAddress(e.target.value)}
-              className="w-full px-3 py-2 border rounded-md"
+              className="w-full rounded-xl border border-stone-200 bg-stone-50 px-4 py-3 text-sm"
               rows="3"
             ></textarea>
           </div>
           <div className="mb-6">
-            <label className="mb-2 block text-gray-700">Titik Lokasi Rumah</label>
-            <Suspense fallback={<p className="py-8 text-center text-gray-500">Memuat peta...</p>}>
+            <label className="mb-2 block text-sm font-semibold text-stone-700">Titik Lokasi Rumah</label>
+            <Suspense fallback={<p className="rounded-xl bg-stone-50 py-8 text-center text-sm text-stone-500">Memuat peta...</p>}>
               <LocationPicker
                 latitude={latitude}
                 longitude={longitude}
@@ -122,14 +126,14 @@ const Profile = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-primary text-white py-2 rounded-md hover:bg-orange-600 transition-colors"
+            className="min-h-12 w-full rounded-xl bg-primary py-3 font-bold text-white shadow-lg shadow-orange-900/15 transition hover:bg-orange-600 disabled:opacity-60"
           >
             {loading ? 'Menyimpan...' : 'Simpan Perubahan'}
           </button>
         </form>
         <button
           onClick={handleLogout}
-          className="w-full bg-red-500 text-white py-2 rounded-md hover:bg-red-600 transition-colors mt-4"
+          className="mt-3 min-h-12 w-full rounded-xl border border-red-100 bg-red-50 py-3 font-semibold text-red-600 transition hover:bg-red-100"
         >
           Logout
         </button>
