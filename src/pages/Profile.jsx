@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 const Profile = () => {
-  const { user, profile, updateProfile, signOut } = useAuth();
+  const { user, profile, profileLoading, profileError, reloadProfile, updateProfile, signOut } = useAuth();
   const navigate = useNavigate();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -42,8 +42,28 @@ const Profile = () => {
     navigate('/');
   };
 
-  if (!profile) {
-    return <div>Memuat profil...</div>;
+  if (!user) {
+    return null;
+  }
+
+  if (profileLoading) {
+    return <div className="p-8 text-center">Memuat profil...</div>;
+  }
+
+  if (profileError || !profile) {
+    return (
+      <div className="p-8 text-center">
+        <p className="mb-4 text-red-600">
+          {profileError || 'Profil belum ditemukan.'}
+        </p>
+        <button
+          onClick={reloadProfile}
+          className="rounded-md bg-primary px-4 py-2 text-white hover:bg-orange-600"
+        >
+          Coba Lagi
+        </button>
+      </div>
+    );
   }
 
   return (
