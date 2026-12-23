@@ -9,8 +9,8 @@ const Queue = () => {
     const fetchOrders = async () => {
       const { data, error } = await supabase
         .from('orders')
-        .select('*')
-        .in('status', ['menunggu', 'dimasak', 'siap'])
+        .select('order_number, status')
+        .in('status', ['Menunggu', 'Dimasak', 'Siap diambil', 'menunggu', 'dimasak', 'siap', 'siap diambil'])
         .order('order_number', { ascending: true });
 
       if (error) {
@@ -39,12 +39,13 @@ const Queue = () => {
   }, []);
 
   const getStatusInfo = (status) => {
-    switch (status) {
+    switch (status.toLowerCase()) {
       case 'menunggu':
         return { text: 'Menunggu', color: 'bg-yellow-500' };
       case 'dimasak':
         return { text: 'Sedang Dimasak', color: 'bg-blue-500' };
       case 'siap':
+      case 'siap diambil':
         return { text: 'Siap Diambil', color: 'bg-green-500' };
       default:
         return { text: 'Selesai', color: 'bg-gray-500' };

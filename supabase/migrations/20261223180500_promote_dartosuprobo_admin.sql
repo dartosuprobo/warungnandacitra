@@ -3,23 +3,25 @@ alter table public.profiles
 
 do $$
 declare
-  admin_user_id uuid;
+  admin_user auth.users%rowtype;
 begin
-  select id
-    into admin_user_id
+  select *
+    into admin_user
     from auth.users
     where lower(email) = lower('dartosuprobo@gmail.com');
 
-  if admin_user_id is null then
+  if not found then
     raise exception 'Supabase user dartosuprobo@gmail.com was not found.';
   end if;
 
-  update public.profiles
-    set is_admin = true
-    where id = admin_user_id;
-
-  if not found then
-    raise exception 'No profile exists for dartosuprobo@gmail.com. Sign in once, then rerun this migration.';
-  end if;
+  insert into public.profiles (id, name, phone, is_admin)
+    values (
+      admin_user.id,
+      coalesce(nullif(admin_user.raw_user_meta_data ->> 'name', ''), split_part(admin_user.email, '@', 1)),
+      nullif(admin_user.raw_user_meta_data ->> 'phone', ''),
+      true
+    )
+    on conflict (id) do update
+      set is_admin = true;
 end
 $$;
