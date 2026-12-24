@@ -7,6 +7,11 @@ Sebelum fitur pengaturan admin dirilis, jalankan SQL pada
 di Supabase Dashboard → SQL Editor. Migrasi ini menambahkan harga promo,
 foto produk, biaya layanan, pengaturan warung, serta akses unggah foto admin.
 
+Untuk CRUD produk, detail menu, dan ulasan pembeli, jalankan juga
+`supabase/migrations/20261224150000_add_product_management_reviews.sql`
+di Supabase Dashboard → SQL Editor. Menu yang dihapus dari katalog diarsipkan
+agar tetap tampil pada riwayat transaksi.
+
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
 Currently, two official plugins are available:

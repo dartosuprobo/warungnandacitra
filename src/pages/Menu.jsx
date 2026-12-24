@@ -21,7 +21,10 @@ const ProductCard = ({ item, onAddToCart }) => {
         {isPromo && <span className="absolute left-2 top-2 rounded-full bg-red-600 px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-wide text-white shadow sm:text-[10px]">Promo</span>}
       </div>
       <div className="p-3 sm:p-4">
-        <h3 className="line-clamp-2 min-h-10 text-xs font-bold leading-5 text-stone-800 sm:min-h-12 sm:text-base sm:leading-6" title={item.name}>{item.name}</h3>
+        <h3 className="line-clamp-2 min-h-10 text-xs font-bold leading-5 text-stone-800 sm:min-h-12 sm:text-base sm:leading-6" title={item.name}>
+          <Link to={`/produk/${item.id}`} className="transition hover:text-primary">{item.name}</Link>
+        </h3>
+        <Link to={`/produk/${item.id}`} className="mt-1 inline-block text-xs font-semibold text-primary hover:underline">Lihat detail</Link>
         <div className="mt-2 flex items-center justify-between gap-2">
           <div className="min-w-0">
             <p className="text-sm font-extrabold text-primary sm:text-lg">Rp {currentPrice.toLocaleString('id-ID')}</p>
@@ -67,7 +70,7 @@ const Menu = () => {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const { data, error } = await supabase.from('products').select('*').order('name');
+        const { data, error } = await supabase.from('products').select('*').eq('is_active', true).order('name');
         if (error) throw error;
         setProducts(data);
       } catch (error) {

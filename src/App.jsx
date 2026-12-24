@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Header from './components/Header';
 import BottomNav from './components/BottomNav';
 import Menu from './pages/Menu';
+import ProductDetail from './pages/ProductDetail';
 import Queue from './pages/Queue';
 import MyOrders from './pages/MyOrders';
 import Admin from './pages/Admin';
@@ -29,6 +30,7 @@ const AppLayout = () => {
         <main className="pb-24 md:pb-0">
           <Routes>
             <Route path="/" element={<Menu />} />
+            <Route path="/produk/:productId" element={<ProductDetail />} />
             <Route path="/antrian" element={<Queue />} />
             <Route path="/pesanan-saya" element={<MyOrders />} />
             <Route path="/admin" element={<Admin />} />

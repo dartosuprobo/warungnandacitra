@@ -8,17 +8,17 @@
 @tailwind components;
 @tailwind utilities;
 
-@keyframes promo-image-motion {
+@keyframes promo-image-fade {
   from {
-    transform: scale(1);
+    opacity: 0.82;
   }
   to {
-    transform: scale(1.09);
+    opacity: 1;
   }
 }
 
 .promo-image-motion {
-  animation: promo-image-motion 8s ease-in-out infinite alternate;
+  animation: promo-image-fade 420ms ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {

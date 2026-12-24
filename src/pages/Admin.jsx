@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabaseClient';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { FiRefreshCw } from 'react-icons/fi';
-import AdminProductSettings from '../components/AdminProductSettings';
+import AdminProducts from '../components/AdminProducts';
 import StoreSettingsForm from '../components/StoreSettingsForm';
 
 const statusColors = {
@@ -228,7 +228,7 @@ const AdminDashboard = () => {
 
          <div className="mt-8 grid gap-6">
            <StoreSettingsForm />
-           <AdminProductSettings />
+           <AdminProducts />
          </div>
       </div>
     </div>
