@@ -4,38 +4,29 @@ import { supabase } from '../lib/supabaseClient';
 const Queue = () => {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     const fetchOrders = async () => {
       const { data, error } = await supabase
         .from('orders')
-        .select('id, order_number, status')
+        .select('order_number, status')
         .in('status', ['Menunggu', 'Dimasak', 'Siap diambil', 'menunggu', 'dimasak', 'siap', 'siap diambil'])
         .order('order_number', { ascending: true });
 
       if (error) {
         console.error('Error fetching orders:', error);
+        setError('Gagal memuat antrian. Silakan coba beberapa saat lagi.');
       } else {
         setOrders(data);
+        setError('');
       }
       setLoading(false);
     };
 
     fetchOrders();
-
-    const channel = supabase
-      .channel('public:orders')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, 
-        (payload) => {
-          console.log('Change received!', payload);
-          fetchOrders();
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
+    const refreshInterval = setInterval(fetchOrders, 15000);
+    return () => clearInterval(refreshInterval);
   }, []);
 
   const getStatusInfo = (status) => {
@@ -65,6 +56,8 @@ const Queue = () => {
           <div className="text-center py-16">
             <p className="text-base font-semibold text-primary">Memuat antrian...</p>
           </div>
+        ) : error ? (
+          <div role="alert" className="rounded-3xl border border-red-100 bg-white px-6 py-16 text-center text-red-700 shadow-sm">{error}</div>
         ) : orders.length === 0 ? (
           <div className="rounded-3xl border border-stone-100 bg-white px-6 py-16 text-center shadow-sm">
             <p className="text-base text-stone-500 sm:text-lg">Tidak ada pesanan aktif saat ini.</p>
@@ -74,7 +67,7 @@ const Queue = () => {
             {orders.map(order => {
               const statusInfo = getStatusInfo(order.status);
               return (
-                <div key={order.id} className="relative overflow-hidden rounded-3xl border border-stone-100 bg-white p-5 text-center shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl sm:p-7">
+                <div key={order.order_number} className="relative overflow-hidden rounded-3xl border border-stone-100 bg-white p-5 text-center shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl sm:p-7">
                   <div className={`absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-1.5 ${statusInfo.color} rounded-b-full`}></div>
                   <p className="text-xs font-bold uppercase tracking-widest text-stone-400">Nomor antrian</p>
                   <p className="my-3 text-5xl font-extrabold tracking-tight text-stone-900 sm:text-7xl">{order.order_number}</p>

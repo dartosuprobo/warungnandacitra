@@ -33,11 +33,13 @@ const ProductCard = ({ item, onAddToCart }) => {
           <button
             type="button"
             aria-label={`Tambah ${item.name} ke keranjang`}
+            disabled={item.stock != null && Number(item.stock) <= 0}
             onClick={() => onAddToCart({ ...item, price: currentPrice })}
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-orange-100 text-primary transition hover:scale-105 hover:bg-primary hover:text-white sm:h-10 sm:w-10">
-            <FaPlus size={14} />
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-orange-100 text-primary transition hover:scale-105 hover:bg-primary hover:text-white disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-400 sm:h-10 sm:w-10">
+            {item.stock != null && Number(item.stock) <= 0 ? <span className="text-[9px] font-bold">Habis</span> : <FaPlus size={14} />}
           </button>
         </div>
+        {item.stock != null && <p className="mt-2 text-[10px] font-medium text-stone-500 sm:text-xs">{Number(item.stock) > 0 ? `Stok ${item.stock}` : 'Stok habis'}</p>}
       </div>
     </article>
   );
@@ -62,7 +64,11 @@ const Menu = () => {
   const [searchQuery, setSearchQuery] = useState('');
 
   const handleAddToCart = (product) => {
-    addToCart(product);
+    if (!addToCart(product)) {
+      setAddedMessage(`Stok ${product.name} tidak mencukupi.`);
+      setTimeout(() => setAddedMessage(''), 2000);
+      return;
+    }
     setAddedMessage(`${product.name} ditambahkan!`);
     setTimeout(() => setAddedMessage(''), 2000);
   };

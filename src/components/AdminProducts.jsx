@@ -9,10 +9,11 @@ const emptyDraft = {
   description: '',
   price: '',
   promo_price: '',
+  stock: '',
   imageFiles: [],
 };
 
-const productFields = 'id, name, category, description, price, image_url, additional_image_urls, promo_price, is_active';
+const productFields = 'id, name, category, description, price, image_url, additional_image_urls, promo_price, is_active, stock';
 
 const validatePrices = (product) => {
   const price = Number(product.price);
@@ -134,6 +135,8 @@ const AdminProducts = () => {
     setCreating(true);
     try {
       const prices = validatePrices(draft);
+      const stock = draft.stock === '' ? null : Number(draft.stock);
+      if (stock != null && (!Number.isInteger(stock) || stock < 0)) throw new Error('Stok harus berupa bilangan bulat nol atau lebih.');
       const uploadedImages = await uploadImages(draft.imageFiles);
       uploadedPaths = uploadedImages.map((image) => image.path);
       const imageUrls = uploadedImages.map((image) => image.url);
@@ -148,6 +151,7 @@ const AdminProducts = () => {
           image_url: imageUrls[0] ?? null,
           additional_image_urls: imageUrls.slice(1),
           is_active: true,
+          stock,
         })
         .select(productFields)
         .single();
@@ -184,6 +188,8 @@ const AdminProducts = () => {
     setSavingId(product.id);
     try {
       const prices = validatePrices(product);
+      const stock = product.stock === '' || product.stock == null ? null : Number(product.stock);
+      if (stock != null && (!Number.isInteger(stock) || stock < 0)) throw new Error('Stok harus berupa bilangan bulat nol atau lebih.');
       const { data, error: updateError } = await supabase
         .from('products')
         .update({
@@ -193,6 +199,7 @@ const AdminProducts = () => {
           ...prices,
           image_url: product.image_url || null,
           additional_image_urls: product.additional_image_urls ?? [],
+          stock,
         })
         .eq('id', product.id)
         .select(productFields)
@@ -298,6 +305,10 @@ const AdminProducts = () => {
           Harga promo (opsional)
           <input name="promo_price" type="number" min="1" step="500" value={draft.promo_price} onChange={handleDraftChange} placeholder="Kosongkan jika tidak promo" className="min-h-10 rounded-lg border border-stone-200 bg-white px-3 text-sm font-normal" />
         </label>
+        <label className="grid gap-1 text-xs font-semibold text-stone-700">
+          Stok (kosong = tidak dibatasi)
+          <input name="stock" type="number" min="0" step="1" value={draft.stock} onChange={handleDraftChange} placeholder="Tidak dibatasi" className="min-h-10 rounded-lg border border-stone-200 bg-white px-3 text-sm font-normal" />
+        </label>
         <label className="grid gap-1 text-xs font-semibold text-stone-700 sm:col-span-2 lg:col-span-3">
           Deskripsi produk (ditampilkan di halaman detail)
           <textarea name="description" rows="3" value={draft.description} onChange={handleDraftChange} maxLength={1000} placeholder="Tulis deskripsi menu untuk pelanggan" className="rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm font-normal" />
@@ -346,6 +357,10 @@ const AdminProducts = () => {
                     <input type="number" min="1" step="500" value={product.price} onChange={(event) => updateProductField(product.id, 'price', event.target.value)} className="min-h-10 rounded-lg border border-stone-200 px-3 text-sm font-normal text-stone-800" />
                   </label>
                 </div>
+                <label className="grid gap-1 text-xs font-semibold text-stone-600">
+                  Stok (kosong = tidak dibatasi)
+                  <input type="number" min="0" step="1" value={product.stock ?? ''} onChange={(event) => updateProductField(product.id, 'stock', event.target.value)} placeholder="Tidak dibatasi" className="min-h-10 rounded-lg border border-stone-200 px-3 text-sm font-normal text-stone-800" />
+                </label>
                 <label className="grid gap-1 text-xs font-semibold text-stone-600">
                   Deskripsi produk (ditampilkan di halaman detail)
                   <textarea rows="3" maxLength="1000" value={product.description ?? ''} onChange={(event) => updateProductField(product.id, 'description', event.target.value)} placeholder="Belum ada deskripsi" className="rounded-lg border border-stone-200 px-3 py-2 text-sm font-normal text-stone-800" />

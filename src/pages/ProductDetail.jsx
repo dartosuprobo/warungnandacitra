@@ -34,6 +34,7 @@ const ProductDetail = () => {
   const promoPrice = Number(product?.promo_price);
   const isPromo = Number.isFinite(promoPrice) && promoPrice > 0 && promoPrice < regularPrice;
   const currentPrice = isPromo ? promoPrice : regularPrice;
+  const outOfStock = product?.stock != null && Number(product.stock) <= 0;
   const galleryImages = useMemo(() => {
     if (!product) return [];
     return [...new Set([
@@ -49,7 +50,7 @@ const ProductDetail = () => {
     try {
       const { data: productData, error: productError } = await supabase
         .from('products')
-        .select('id, name, category, description, price, promo_price, image_url, additional_image_urls')
+        .select('id, name, category, description, price, promo_price, stock, image_url, additional_image_urls')
         .eq('id', productId)
         .eq('is_active', true)
         .maybeSingle();
@@ -114,8 +115,8 @@ const ProductDetail = () => {
 
   const handleAddToCart = () => {
     if (!product) return;
-    addToCart({ ...product, price: currentPrice });
-    setCartFeedback(`${product.name} ditambahkan ke keranjang.`);
+    const added = addToCart({ ...product, price: currentPrice });
+    setCartFeedback(added ? `${product.name} ditambahkan ke keranjang.` : `Stok ${product.name} tidak mencukupi.`);
   };
 
   const submitReview = async (event) => {
@@ -218,6 +219,7 @@ const ProductDetail = () => {
             <div className="mt-5">
               <p className="text-2xl font-extrabold text-primary">Rp {currentPrice.toLocaleString('id-ID')}</p>
               {isPromo && <p className="mt-1 text-sm font-medium text-stone-400 line-through">Rp {regularPrice.toLocaleString('id-ID')}</p>}
+              {product.stock != null && <p className="mt-2 text-sm font-medium text-stone-500">{outOfStock ? 'Stok habis' : `Stok tersedia: ${product.stock}`}</p>}
             </div>
             <div className="mt-5 border-t border-stone-100 pt-5">
               <h2 className="text-sm font-bold text-stone-800">Deskripsi produk</h2>
@@ -225,8 +227,8 @@ const ProductDetail = () => {
                 ? <p className="mt-2 whitespace-pre-line text-sm leading-7 text-stone-600">{product.description}</p>
                 : <p className="mt-2 text-sm text-stone-400">Deskripsi produk belum ditambahkan oleh admin.</p>}
             </div>
-            <button type="button" onClick={handleAddToCart} className="mt-7 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-primary px-5 font-bold text-white shadow-sm transition hover:bg-orange-600">
-              <FiShoppingCart /> Tambah ke keranjang
+            <button type="button" disabled={outOfStock} onClick={handleAddToCart} className="mt-7 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-primary px-5 font-bold text-white shadow-sm transition hover:bg-orange-600 disabled:cursor-not-allowed disabled:bg-stone-300">
+              <FiShoppingCart /> {outOfStock ? 'Stok habis' : 'Tambah ke keranjang'}
             </button>
             {cartFeedback && <p role="status" className="mt-3 text-sm font-medium text-emerald-700">{cartFeedback}</p>}
           </section>

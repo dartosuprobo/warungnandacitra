@@ -8,22 +8,19 @@ export const CartProvider = ({ children }) => {
   const [cartItems, setCartItems] = useState([]);
 
   const addToCart = (product) => {
-    setCartItems(prevItems => {
-      const exist = prevItems.find(item => item.id === product.id);
-      if (exist) {
-        return prevItems.map(item =>
-          item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item
-        );
-      } else {
-        return [...prevItems, { ...product, quantity: 1 }];
-      }
-    });
+    const existing = cartItems.find(item => item.id === product.id);
+    if (product.stock != null && (existing?.quantity ?? 0) >= Number(product.stock)) return false;
+
+    setCartItems(prevItems => existing
+      ? prevItems.map(item => item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item)
+      : [...prevItems, { ...product, quantity: 1 }]);
+    return true;
   };
 
   const removeFromCart = (productId) => {
     setCartItems(prevItems => {
       const exist = prevItems.find(item => item.id === productId);
-      if (exist.quantity === 1) {
+      if (!exist || exist.quantity === 1) {
         return prevItems.filter(item => item.id !== productId);
       } else {
         return prevItems.map(item =>

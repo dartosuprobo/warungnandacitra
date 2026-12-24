@@ -12,6 +12,7 @@ const statusColors = {
   Dimasak: 'bg-blue-100 text-blue-800 border-blue-300',
   'Siap diambil': 'bg-green-100 text-green-800 border-green-300',
   Selesai: 'bg-gray-100 text-gray-800 border-gray-300',
+  Dibatalkan: 'bg-red-100 text-red-800 border-red-300',
 };
 
 const normalizeStatus = (status) => {
@@ -61,7 +62,7 @@ const AdminDashboard = () => {
       const { data, error } = await supabase
         .from('orders')
         .select(`
-          id, created_at, order_number, status, service_fee, delivery_address, delivery_latitude, delivery_longitude,
+          id, created_at, order_number, status, service_fee, delivery_address, delivery_latitude, delivery_longitude, cancelled_at,
           order_items ( quantity, price, products ( name, price ) )
         `)
         .order('created_at', { ascending: true }); // Urutkan dari yang paling lama
@@ -114,13 +115,25 @@ const AdminDashboard = () => {
     }
   };
 
+  const handleCancelOrder = async (orderId) => {
+    if (!window.confirm('Batalkan pesanan ini dan kembalikan stoknya?')) return;
+    try {
+      const { error } = await supabase.rpc('admin_cancel_order', { p_order_id: String(orderId) });
+      if (error) throw error;
+      await fetchOrders();
+    } catch (err) {
+      console.error('Error cancelling order:', err);
+      alert('Gagal membatalkan pesanan: ' + err.message);
+    }
+  };
+
   const getNextStatus = (currentStatus) => {
     const sequence = ['Menunggu', 'Dimasak', 'Siap diambil', 'Selesai'];
     const currentIndex = sequence.indexOf(normalizeStatus(currentStatus));
     return sequence[currentIndex + 1] || null;
   };
 
-  const activeOrders = orders.filter(order => normalizeStatus(order.status) !== 'Selesai');
+  const activeOrders = orders.filter(order => !order.cancelled_at && normalizeStatus(order.status) !== 'Selesai');
   const adminNavigation = [
     { href: '#admin-orders', label: 'Pesanan', icon: FiClipboard },
     { href: '#admin-products', label: 'Kelola produk', icon: FiPackage },
@@ -162,6 +175,7 @@ const AdminDashboard = () => {
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 lg:gap-5">
             {activeOrders.map(order => {
               const normalizedStatus = normalizeStatus(order.status);
+              const displayStatus = order.cancelled_at ? 'Dibatalkan' : (normalizedStatus ?? order.status);
               const orderItems = order.order_items ?? [];
               const nextStatus = getNextStatus(order.status);
               const subtotal = orderItems.reduce(
@@ -172,7 +186,7 @@ const AdminDashboard = () => {
               const total = subtotal + serviceFee;
 
               return (
-                <div key={order.id} className={`rounded-3xl border border-stone-100 bg-white p-4 shadow-sm transition hover:shadow-lg sm:p-5 border-l-4 ${(statusColors[normalizedStatus] ?? statusColors.Selesai).replace('bg-', 'border-').replace('-100', '-400')}`}>
+                <div key={order.id} className={`rounded-3xl border border-stone-100 bg-white p-4 shadow-sm transition hover:shadow-lg sm:p-5 border-l-4 ${(statusColors[displayStatus] ?? statusColors.Selesai).replace('bg-', 'border-').replace('-100', '-400')}`}>
                   <div className="flex justify-between items-start">
                     <div>
                       <h2 className="text-xl font-extrabold text-stone-900">#{order.order_number}</h2>
@@ -180,8 +194,8 @@ const AdminDashboard = () => {
                         {new Date(order.created_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}
                       </p>
                     </div>
-                    <span className={`rounded-full px-3 py-1 text-[10px] font-bold capitalize sm:text-xs ${statusColors[normalizedStatus] ?? statusColors.Selesai}`}>
-                      {normalizedStatus ?? order.status ?? 'Status tidak tersedia'}
+                    <span className={`rounded-full px-3 py-1 text-[10px] font-bold capitalize sm:text-xs ${statusColors[displayStatus] ?? statusColors.Selesai}`}>
+                      {displayStatus ?? 'Status tidak tersedia'}
                     </span>
                   </div>
 
@@ -232,6 +246,14 @@ const AdminDashboard = () => {
                         Ubah ke "{nextStatus}"
                       </button>
                     </div>
+                  )}
+                  {!order.cancelled_at && normalizeStatus(order.status) !== 'Selesai' && (
+                    <button
+                      onClick={() => handleCancelOrder(order.id)}
+                      className="mt-2 min-h-11 w-full rounded-xl border border-red-200 px-4 py-2.5 text-sm font-bold text-red-700 transition hover:bg-red-50"
+                    >
+                      Batalkan pesanan &amp; kembalikan stok
+                    </button>
                   )}
                 </div>
               );

@@ -6,7 +6,7 @@ import { supabase } from '../lib/supabaseClient';
 import ProductImage from '../components/ProductImage';
 import { useStoreSettings } from '../context/StoreSettingsContext';
 import { FaTrash, FaPlus, FaMinus } from 'react-icons/fa';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { FiShoppingCart, FiBox } from 'react-icons/fi';
 
 const MyOrders = () => {
@@ -16,6 +16,7 @@ const MyOrders = () => {
   const { settings } = useStoreSettings();
   const [pastOrders, setPastOrders] = useState([]);
   const [loadingHistory, setLoadingHistory] = useState(false);
+  const [creatingOrder, setCreatingOrder] = useState(false);
 
   const subtotal = cartItems.reduce((total, item) => total + item.price * item.quantity, 0);
   const serviceFee = Number(settings.service_fee) || 0;
@@ -67,41 +68,25 @@ const MyOrders = () => {
       return;
     }
 
+    setCreatingOrder(true);
     try {
-      const { data: orderNumberData, error: rpcError } = await supabase.rpc('get_daily_order_number');
-      if (rpcError) throw rpcError;
-
-      const { data: orderData, error: orderError } = await supabase
-        .from('orders')
-        .insert({
-          order_number: orderNumberData,
-          user_id: user.id,
-          service_fee: serviceFee,
-          delivery_address: deliveryAddress,
-          delivery_latitude: hasDeliveryCoordinates ? Number(profile.latitude) : null,
-          delivery_longitude: hasDeliveryCoordinates ? Number(profile.longitude) : null,
-        })
-        .select()
-        .single();
+      const { data: orderData, error: orderError } = await supabase.rpc('create_customer_order', {
+        p_items: cartItems.map(item => ({ product_id: String(item.id), quantity: item.quantity })),
+        p_delivery_address: deliveryAddress,
+        p_delivery_latitude: hasDeliveryCoordinates ? Number(profile.latitude) : null,
+        p_delivery_longitude: hasDeliveryCoordinates ? Number(profile.longitude) : null,
+      });
       if (orderError) throw orderError;
 
-      const orderItems = cartItems.map(item => ({
-        order_id: orderData.id,
-        product_id: item.id,
-        quantity: item.quantity,
-        price: item.price,
-      }));
-
-      const { error: itemsError } = await supabase.from('order_items').insert(orderItems);
-      if (itemsError) throw itemsError;
-
-      alert(`Pesanan Anda (No. ${orderNumberData}) berhasil dibuat!`);
+      alert(`Pesanan Anda (No. ${orderData.order_number}) berhasil dibuat. Total Rp ${Number(orderData.total).toLocaleString('id-ID')}. Pembayaran dilakukan langsung di warung.`);
       clearCart();
       navigate('/antrian');
 
     } catch (error) {
       console.error("Error creating order:", error);
       alert(`Gagal membuat pesanan: ${error.message}`);
+    } finally {
+      setCreatingOrder(false);
     }
   };
 
@@ -120,7 +105,7 @@ const MyOrders = () => {
                 {item.quantity === 1 ? <FaTrash size={12} className="text-red-500" /> : <FaMinus size={12} />}
               </button>
               <span className="font-bold w-5 text-center">{item.quantity}</span>
-              <button aria-label={`Tambah ${item.name}`} onClick={() => addToCart(item)} className="grid h-9 w-9 place-items-center rounded-full bg-stone-100 text-stone-600 transition hover:bg-orange-100 hover:text-primary">
+              <button aria-label={`Tambah ${item.name}`} disabled={item.stock != null && item.quantity >= Number(item.stock)} onClick={() => addToCart(item)} className="grid h-9 w-9 place-items-center rounded-full bg-stone-100 text-stone-600 transition hover:bg-orange-100 hover:text-primary disabled:cursor-not-allowed disabled:opacity-40">
                 <FaPlus size={12} />
               </button>
             </div>
@@ -131,13 +116,15 @@ const MyOrders = () => {
         <div className="sticky top-24 rounded-3xl border border-stone-100 bg-white p-5 shadow-sm sm:p-6">
           <h2 className="mb-6 text-xl font-extrabold text-stone-900 sm:text-2xl">Ringkasan</h2>
           <div className="space-y-4">
-            <div className="flex justify-between text-sm text-stone-600"><span>Subtotal</span><span>Rp {subtotal.toLocaleString('id-ID')}</span></div>
+            <p className="rounded-xl bg-orange-50 p-3 text-xs leading-5 text-orange-900 sm:text-sm">Pembayaran dilakukan langsung di warung. Pembayaran QRIS belum tersedia.</p>
+            <div className="flex justify-between text-sm text-stone-600"><span>Subtotal perkiraan</span><span>Rp {subtotal.toLocaleString('id-ID')}</span></div>
             <div className="flex justify-between text-sm text-stone-600"><span>Biaya Layanan</span><span>Rp {serviceFee.toLocaleString('id-ID')}</span></div>
             <div className="border-t my-4"></div>
-            <div className="flex justify-between text-lg font-extrabold text-stone-900"><span>Total</span><span>Rp {total.toLocaleString('id-ID')}</span></div>
+            <div className="flex justify-between text-lg font-extrabold text-stone-900"><span>Total perkiraan</span><span>Rp {total.toLocaleString('id-ID')}</span></div>
+            <p className="text-xs leading-5 text-stone-500">Harga dan stok akhir diverifikasi saat pesanan dibuat. Lihat <Link to="/kebijakan-privasi" className="font-semibold text-primary hover:underline">Kebijakan Privasi</Link>.</p>
           </div>
-          <button onClick={handleCreateOrder} className="mt-8 min-h-12 w-full rounded-2xl bg-primary py-3.5 text-base font-bold text-white shadow-lg shadow-orange-900/15 transition hover:-translate-y-0.5 hover:bg-orange-600 sm:text-lg">
-            {user ? 'Buat Pesanan' : 'Login untuk Memesan'}
+          <button onClick={handleCreateOrder} disabled={creatingOrder} className="mt-8 min-h-12 w-full rounded-2xl bg-primary py-3.5 text-base font-bold text-white shadow-lg shadow-orange-900/15 transition hover:-translate-y-0.5 hover:bg-orange-600 disabled:cursor-wait disabled:opacity-60 sm:text-lg">
+            {creatingOrder ? 'Membuat pesanan...' : user ? 'Buat Pesanan' : 'Login untuk Memesan'}
           </button>
         </div>
       </div>
@@ -161,7 +148,7 @@ const MyOrders = () => {
               <div key={order.id} className="border-b border-stone-100 pb-5 last:border-0">
                 <div className="flex justify-between items-center mb-2">
                   <span className="font-bold text-stone-900 sm:text-lg">Pesanan #{order.order_number}</span>
-                  <span className={`rounded-full px-3 py-1 text-xs font-bold sm:text-sm ${order.status === 'Selesai' ? 'bg-emerald-50 text-emerald-700' : 'bg-orange-50 text-orange-700'}`}>{order.status}</span>
+                  <span className={`rounded-full px-3 py-1 text-xs font-bold sm:text-sm ${order.cancelled_at ? 'bg-red-50 text-red-700' : order.status === 'Selesai' ? 'bg-emerald-50 text-emerald-700' : 'bg-orange-50 text-orange-700'}`}>{order.cancelled_at ? 'Dibatalkan' : order.status}</span>
                 </div>
                 <p className="text-xs text-stone-500 sm:text-sm">{new Date(order.created_at).toLocaleString('id-ID')}</p>
                 {order.delivery_address && (

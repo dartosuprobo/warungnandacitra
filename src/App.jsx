@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
 import Header from './components/Header';
 import BottomNav from './components/BottomNav';
 import Menu from './pages/Menu';
@@ -10,6 +10,8 @@ import Admin from './pages/Admin';
 import Login from './pages/Login';
 import SignUp from './pages/SignUp';
 import Profile from './pages/Profile';
+import Privacy from './pages/Privacy';
+import NotFound from './pages/NotFound';
 import { CartProvider } from './context/CartContext';
 import { AuthProvider } from './context/AuthContext';
 import { StoreSettingsProvider, useStoreSettings } from './context/StoreSettingsContext';
@@ -37,8 +39,13 @@ const AppLayout = () => {
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<SignUp />} />
             <Route path="/profil" element={<Profile />} />
+            <Route path="/kebijakan-privasi" element={<Privacy />} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </main>
+        <footer className="border-t border-orange-100 bg-white px-4 py-5 text-center text-xs text-stone-500">
+          <Link to="/kebijakan-privasi" className="font-semibold hover:text-primary">Kebijakan Privasi</Link>
+        </footer>
         <BottomNav />
         <WhatsAppButton />
       </div>
