@@ -12,6 +12,10 @@ Untuk CRUD produk, detail menu, dan ulasan pembeli, jalankan juga
 di Supabase Dashboard → SQL Editor. Menu yang dihapus dari katalog diarsipkan
 agar tetap tampil pada riwayat transaksi.
 
+Untuk menambahkan galeri hingga tiga foto pada detail produk, jalankan
+`supabase/migrations/20261224170000_add_product_image_gallery.sql` setelah dua
+migrasi sebelumnya.
+
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
 Currently, two official plugins are available:

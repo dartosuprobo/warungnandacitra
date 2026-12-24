@@ -3,7 +3,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { supabase } from '../lib/supabaseClient';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { FiRefreshCw } from 'react-icons/fi';
+import { FiClipboard, FiPackage, FiRefreshCw, FiSettings } from 'react-icons/fi';
 import AdminProducts from '../components/AdminProducts';
 import StoreSettingsForm from '../components/StoreSettingsForm';
 
@@ -121,26 +121,45 @@ const AdminDashboard = () => {
   };
 
   const activeOrders = orders.filter(order => normalizeStatus(order.status) !== 'Selesai');
+  const adminNavigation = [
+    { href: '#admin-orders', label: 'Pesanan', icon: FiClipboard },
+    { href: '#admin-products', label: 'Kelola produk', icon: FiPackage },
+    { href: '#admin-settings', label: 'Pengaturan warung', icon: FiSettings },
+  ];
 
   return (
     <div className="min-h-screen bg-[#fffaf4] p-4 font-sans sm:p-6 lg:p-8">
-      <div className="max-w-7xl mx-auto">
-        <div className="mb-6 flex items-center justify-between gap-3 sm:mb-8">
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-primary sm:text-xs">Kelola hari ini</p>
-            <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-stone-900 sm:text-3xl">Dasbor pesanan</h1>
-          </div>
-          <button onClick={fetchOrders} disabled={loading} className="flex min-h-10 items-center gap-2 rounded-xl border border-stone-200 bg-white px-3 text-xs font-semibold text-stone-700 transition hover:bg-stone-50 disabled:opacity-50 sm:px-4 sm:text-sm">
-            <FiRefreshCw className={loading ? 'animate-spin' : ''} />
-            <span>Segarkan</span>
-          </button>
-        </div>
+      <div className="mx-auto grid max-w-7xl gap-5 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8">
+        <aside className="h-fit rounded-3xl border border-stone-100 bg-white p-2 shadow-sm lg:sticky lg:top-24 lg:p-4">
+          <p className="mb-3 hidden px-3 pt-1 text-xs font-bold uppercase tracking-[0.16em] text-stone-400 lg:block">Navigasi admin</p>
+          <nav aria-label="Navigasi dashboard admin" className="flex gap-2 overflow-x-auto lg:flex-col">
+            {adminNavigation.map(({ href, label, icon: Icon }) => (
+              <a key={href} href={href} className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-3 text-xs font-semibold text-stone-600 transition hover:bg-orange-50 hover:text-primary sm:text-sm lg:w-full">
+                <Icon className="shrink-0" size={17} />
+                <span className="whitespace-nowrap">{label}</span>
+              </a>
+            ))}
+          </nav>
+        </aside>
 
-        {loading && <div className="rounded-2xl bg-white py-10 text-center text-stone-500">Memuat pesanan...</div>}
-        {error && <div className="rounded-2xl border border-red-100 bg-red-50 p-4 py-6 text-center text-red-600">{error}</div>}
+        <div className="min-w-0">
+          <section id="admin-orders" className="scroll-mt-24">
+            <div className="mb-6 flex items-center justify-between gap-3 sm:mb-8">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-primary sm:text-xs">Kelola hari ini</p>
+                <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-stone-900 sm:text-3xl">Dasbor pesanan</h1>
+              </div>
+              <button onClick={fetchOrders} disabled={loading} className="flex min-h-10 items-center gap-2 rounded-xl border border-stone-200 bg-white px-3 text-xs font-semibold text-stone-700 transition hover:bg-stone-50 disabled:opacity-50 sm:px-4 sm:text-sm">
+                <FiRefreshCw className={loading ? 'animate-spin' : ''} />
+                <span>Segarkan</span>
+              </button>
+            </div>
 
-        {!loading && !error && (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 lg:gap-5">
+            {loading && <div className="rounded-2xl bg-white py-10 text-center text-stone-500">Memuat pesanan...</div>}
+            {error && <div className="rounded-2xl border border-red-100 bg-red-50 p-4 py-6 text-center text-red-600">{error}</div>}
+
+            {!loading && !error && (
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 lg:gap-5">
             {activeOrders.map(order => {
               const normalizedStatus = normalizeStatus(order.status);
               const orderItems = order.order_items ?? [];
@@ -217,19 +236,25 @@ const AdminDashboard = () => {
                 </div>
               );
             })}
-          </div>
-        )}
-         {!loading && activeOrders.length === 0 && (
-            <div className="col-span-full rounded-3xl border border-stone-100 bg-white px-6 py-16 text-center shadow-sm">
+              </div>
+            )}
+            {!loading && !error && activeOrders.length === 0 && (
+              <div className="mt-4 rounded-3xl border border-stone-100 bg-white px-6 py-16 text-center shadow-sm">
                 <h2 className="text-2xl font-bold text-stone-800">Tidak ada pesanan aktif</h2>
                 <p className="mt-2 text-stone-500">Semua pesanan sudah selesai. Menunggu pesanan baru masuk.</p>
-            </div>
-        )}
+              </div>
+            )}
+          </section>
 
-         <div className="mt-8 grid gap-6">
-           <StoreSettingsForm />
-           <AdminProducts />
-         </div>
+          <div className="mt-8 grid scroll-mt-24 gap-6">
+            <section id="admin-products" className="scroll-mt-24">
+              <AdminProducts />
+            </section>
+            <section id="admin-settings" className="scroll-mt-24">
+              <StoreSettingsForm />
+            </section>
+          </div>
+        </div>
       </div>
     </div>
   );

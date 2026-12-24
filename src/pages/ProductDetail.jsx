@@ -16,6 +16,7 @@ const ProductDetail = () => {
   const [canReview, setCanReview] = useState(false);
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState('');
+  const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -33,6 +34,14 @@ const ProductDetail = () => {
   const promoPrice = Number(product?.promo_price);
   const isPromo = Number.isFinite(promoPrice) && promoPrice > 0 && promoPrice < regularPrice;
   const currentPrice = isPromo ? promoPrice : regularPrice;
+  const galleryImages = useMemo(() => {
+    if (!product) return [];
+    return [...new Set([
+      product.image_url,
+      ...(Array.isArray(product.additional_image_urls) ? product.additional_image_urls : []),
+    ].filter((url) => typeof url === 'string' && url.trim()))].slice(0, 3);
+  }, [product]);
+  const selectedImageUrl = galleryImages[selectedImageIndex];
 
   const loadProduct = useCallback(async () => {
     setLoading(true);
@@ -40,7 +49,7 @@ const ProductDetail = () => {
     try {
       const { data: productData, error: productError } = await supabase
         .from('products')
-        .select('id, name, category, description, price, promo_price, image_url')
+        .select('id, name, category, description, price, promo_price, image_url, additional_image_urls')
         .eq('id', productId)
         .eq('is_active', true)
         .maybeSingle();
@@ -91,6 +100,10 @@ const ProductDetail = () => {
   useEffect(() => {
     loadProduct();
   }, [loadProduct]);
+
+  useEffect(() => {
+    setSelectedImageIndex(0);
+  }, [productId]);
 
   useEffect(() => {
     if (ownReview) {
@@ -172,9 +185,27 @@ const ProductDetail = () => {
         </Link>
 
         <div className="mt-4 grid gap-6 lg:grid-cols-2 lg:gap-10">
-          <div className="relative h-72 overflow-hidden rounded-3xl bg-white shadow-sm sm:h-96">
-            <ProductImage key={product.id} name={product.name} imageUrl={product.image_url} className="h-full w-full" />
+          <div>
+            <div className="relative h-72 overflow-hidden rounded-3xl bg-white shadow-sm sm:h-96">
+              <ProductImage key={`${product.id}-${selectedImageUrl ?? 'fallback'}`} name={product.name} imageUrl={selectedImageUrl} className="h-full w-full" />
             {isPromo && <span className="absolute left-4 top-4 rounded-full bg-red-600 px-3 py-1.5 text-xs font-extrabold uppercase text-white shadow">Promo</span>}
+            </div>
+            {galleryImages.length > 1 && (
+              <div className="mt-3 grid grid-cols-3 gap-3">
+                {galleryImages.map((imageUrl, index) => (
+                  <button
+                    key={imageUrl}
+                    type="button"
+                    aria-label={`Tampilkan foto ${index + 1} dari ${galleryImages.length}`}
+                    aria-pressed={selectedImageIndex === index}
+                    onClick={() => setSelectedImageIndex(index)}
+                    className={`overflow-hidden rounded-2xl border-2 transition ${selectedImageIndex === index ? 'border-primary shadow-md' : 'border-transparent opacity-75 hover:opacity-100'}`}
+                  >
+                    <img src={imageUrl} alt={`${product.name}, foto ${index + 1}`} loading="lazy" className="h-20 w-full object-cover sm:h-24" />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
           <section className="rounded-3xl border border-stone-100 bg-white p-5 shadow-sm sm:p-8">
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">{product.category}</p>
@@ -188,7 +219,12 @@ const ProductDetail = () => {
               <p className="text-2xl font-extrabold text-primary">Rp {currentPrice.toLocaleString('id-ID')}</p>
               {isPromo && <p className="mt-1 text-sm font-medium text-stone-400 line-through">Rp {regularPrice.toLocaleString('id-ID')}</p>}
             </div>
-            {product.description && <p className="mt-5 whitespace-pre-line text-sm leading-7 text-stone-600">{product.description}</p>}
+            <div className="mt-5 border-t border-stone-100 pt-5">
+              <h2 className="text-sm font-bold text-stone-800">Deskripsi produk</h2>
+              {product.description?.trim()
+                ? <p className="mt-2 whitespace-pre-line text-sm leading-7 text-stone-600">{product.description}</p>
+                : <p className="mt-2 text-sm text-stone-400">Deskripsi produk belum ditambahkan oleh admin.</p>}
+            </div>
             <button type="button" onClick={handleAddToCart} className="mt-7 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-primary px-5 font-bold text-white shadow-sm transition hover:bg-orange-600">
               <FiShoppingCart /> Tambah ke keranjang
             </button>

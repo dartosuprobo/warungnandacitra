@@ -9,10 +9,10 @@ const emptyDraft = {
   description: '',
   price: '',
   promo_price: '',
-  imageFile: null,
+  imageFiles: [],
 };
 
-const productFields = 'id, name, category, description, price, image_url, promo_price, is_active';
+const productFields = 'id, name, category, description, price, image_url, additional_image_urls, promo_price, is_active';
 
 const validatePrices = (product) => {
   const price = Number(product.price);
@@ -85,9 +85,37 @@ const AdminProducts = () => {
     return { path, url: data.publicUrl };
   };
 
+  const uploadImages = async (files) => {
+    const uploads = [];
+    try {
+      for (const file of files) {
+        uploads.push(await uploadImage(file));
+      }
+      return uploads;
+    } catch (uploadError) {
+      const uploadedPaths = uploads.map((upload) => upload.path);
+      if (uploadedPaths.length) {
+        const { error: cleanupError } = await supabase.storage.from('product-images').remove(uploadedPaths);
+        if (cleanupError) console.error('Gagal membersihkan foto produk yang belum terpakai:', cleanupError);
+      }
+      throw uploadError;
+    }
+  };
+
   const handleDraftChange = (event) => {
     const { name, value, files } = event.target;
-    setDraft((current) => ({ ...current, [name]: name === 'imageFile' ? files?.[0] ?? null : value }));
+    if (name === 'imageFiles') {
+      const imageFiles = Array.from(files ?? []);
+      if (imageFiles.length > 3) {
+        setError('Pilih maksimal 3 foto untuk satu produk.');
+        event.target.value = '';
+        return;
+      }
+      setError('');
+      setDraft((current) => ({ ...current, imageFiles }));
+      return;
+    }
+    setDraft((current) => ({ ...current, [name]: value }));
   };
 
   const createProduct = async (event) => {
@@ -102,16 +130,13 @@ const AdminProducts = () => {
       return;
     }
 
-    let uploadedPath = null;
+    let uploadedPaths = [];
     setCreating(true);
     try {
       const prices = validatePrices(draft);
-      let imageUrl = null;
-      if (draft.imageFile) {
-        const uploadedImage = await uploadImage(draft.imageFile);
-        uploadedPath = uploadedImage.path;
-        imageUrl = uploadedImage.url;
-      }
+      const uploadedImages = await uploadImages(draft.imageFiles);
+      uploadedPaths = uploadedImages.map((image) => image.path);
+      const imageUrls = uploadedImages.map((image) => image.url);
 
       const { data, error: insertError } = await supabase
         .from('products')
@@ -120,7 +145,8 @@ const AdminProducts = () => {
           category,
           description: draft.description.trim(),
           ...prices,
-          image_url: imageUrl,
+          image_url: imageUrls[0] ?? null,
+          additional_image_urls: imageUrls.slice(1),
           is_active: true,
         })
         .select(productFields)
@@ -132,8 +158,8 @@ const AdminProducts = () => {
       setFeedback(`${name} berhasil ditambahkan.`);
     } catch (createError) {
       console.error('Gagal menambahkan produk:', createError);
-      if (uploadedPath) {
-        const { error: cleanupError } = await supabase.storage.from('product-images').remove([uploadedPath]);
+      if (uploadedPaths.length) {
+        const { error: cleanupError } = await supabase.storage.from('product-images').remove(uploadedPaths);
         if (cleanupError) console.error('Gagal membersihkan foto produk yang belum terpakai:', cleanupError);
       }
       setError(`Gagal menambahkan produk: ${createError.message}`);
@@ -166,6 +192,7 @@ const AdminProducts = () => {
           description: product.description?.trim() ?? '',
           ...prices,
           image_url: product.image_url || null,
+          additional_image_urls: product.additional_image_urls ?? [],
         })
         .eq('id', product.id)
         .select(productFields)
@@ -182,33 +209,43 @@ const AdminProducts = () => {
     }
   };
 
-  const uploadProductImage = async (product, file) => {
-    if (!file) return;
+  const uploadProductImages = async (product, files) => {
+    if (!files.length) return;
+    if (files.length > 3) {
+      setError('Pilih maksimal 3 foto untuk satu produk.');
+      return;
+    }
     setError('');
     setFeedback('');
     setUploadingId(product.id);
 
-    let uploadedPath = null;
+    let uploadedPaths = [];
     try {
-      const uploadedImage = await uploadImage(file);
-      uploadedPath = uploadedImage.path;
+      const uploadedImages = await uploadImages(files);
+      uploadedPaths = uploadedImages.map((image) => image.path);
+      const imageUrls = uploadedImages.map((image) => image.url);
       const { error: updateError } = await supabase
         .from('products')
-        .update({ image_url: uploadedImage.url })
+        .update({
+          image_url: imageUrls[0],
+          additional_image_urls: imageUrls.slice(1),
+        })
         .eq('id', product.id);
       if (updateError) throw updateError;
 
       setProducts((current) => current.map((item) => (
-        item.id === product.id ? { ...item, image_url: uploadedImage.url } : item
+        item.id === product.id
+          ? { ...item, image_url: imageUrls[0], additional_image_urls: imageUrls.slice(1) }
+          : item
       )));
-      setFeedback(`Foto ${product.name} berhasil diperbarui.`);
+      setFeedback(`Galeri foto ${product.name} berhasil diperbarui.`);
     } catch (uploadError) {
-      console.error('Gagal mengunggah foto menu:', uploadError);
-      if (uploadedPath) {
-        const { error: cleanupError } = await supabase.storage.from('product-images').remove([uploadedPath]);
+      console.error('Gagal mengunggah galeri foto menu:', uploadError);
+      if (uploadedPaths.length) {
+        const { error: cleanupError } = await supabase.storage.from('product-images').remove(uploadedPaths);
         if (cleanupError) console.error('Gagal membersihkan foto produk yang belum terpakai:', cleanupError);
       }
-      setError(`Gagal memperbarui foto ${product.name}: ${uploadError.message}`);
+      setError(`Gagal memperbarui galeri foto ${product.name}: ${uploadError.message}`);
     } finally {
       setUploadingId(null);
     }
@@ -261,14 +298,14 @@ const AdminProducts = () => {
           Harga promo (opsional)
           <input name="promo_price" type="number" min="1" step="500" value={draft.promo_price} onChange={handleDraftChange} placeholder="Kosongkan jika tidak promo" className="min-h-10 rounded-lg border border-stone-200 bg-white px-3 text-sm font-normal" />
         </label>
-        <label className="grid gap-1 text-xs font-semibold text-stone-700">
-          Deskripsi
-          <input name="description" value={draft.description} onChange={handleDraftChange} maxLength={1000} placeholder="Deskripsi singkat menu" className="min-h-10 rounded-lg border border-stone-200 bg-white px-3 text-sm font-normal" />
+        <label className="grid gap-1 text-xs font-semibold text-stone-700 sm:col-span-2 lg:col-span-3">
+          Deskripsi produk (ditampilkan di halaman detail)
+          <textarea name="description" rows="3" value={draft.description} onChange={handleDraftChange} maxLength={1000} placeholder="Tulis deskripsi menu untuk pelanggan" className="rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm font-normal" />
         </label>
         <label className="flex min-h-10 cursor-pointer items-center justify-center gap-2 self-end rounded-lg border border-dashed border-stone-300 bg-white px-3 text-sm font-semibold text-stone-700 transition hover:border-primary hover:bg-orange-50">
           <FiImage />
-          {draft.imageFile?.name || 'Pilih foto (opsional)'}
-          <input name="imageFile" type="file" accept="image/jpeg,image/png,image/webp" onChange={handleDraftChange} className="sr-only" />
+          {draft.imageFiles.length ? `${draft.imageFiles.length} foto dipilih` : 'Pilih hingga 3 foto (opsional)'}
+          <input name="imageFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={handleDraftChange} className="sr-only" />
         </label>
         <button type="submit" disabled={creating} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 font-bold text-white transition hover:bg-orange-600 disabled:opacity-60 sm:col-span-2 lg:col-span-3">
           <FiPlus />
@@ -286,6 +323,9 @@ const AdminProducts = () => {
             <article key={product.id} className={`overflow-hidden rounded-2xl border border-stone-200 ${product.is_active ? '' : 'opacity-75'}`}>
               <ProductImage name={product.name} imageUrl={product.image_url} className="h-40 w-full" />
               <div className="space-y-3 p-4">
+                <p className="text-xs font-medium text-stone-500">
+                  {(product.image_url ? 1 : 0) + (product.additional_image_urls?.length ?? 0)} dari 3 foto tersimpan.
+                </p>
                 <div className="flex items-start justify-between gap-2">
                   <h3 className="font-bold text-stone-900">{product.name}</h3>
                   <span className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-bold ${product.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-stone-100 text-stone-600'}`}>
@@ -307,8 +347,8 @@ const AdminProducts = () => {
                   </label>
                 </div>
                 <label className="grid gap-1 text-xs font-semibold text-stone-600">
-                  Deskripsi
-                  <textarea rows="2" maxLength="1000" value={product.description ?? ''} onChange={(event) => updateProductField(product.id, 'description', event.target.value)} className="rounded-lg border border-stone-200 px-3 py-2 text-sm font-normal text-stone-800" />
+                  Deskripsi produk (ditampilkan di halaman detail)
+                  <textarea rows="3" maxLength="1000" value={product.description ?? ''} onChange={(event) => updateProductField(product.id, 'description', event.target.value)} placeholder="Belum ada deskripsi" className="rounded-lg border border-stone-200 px-3 py-2 text-sm font-normal text-stone-800" />
                 </label>
                 <label className="grid gap-1 text-xs font-semibold text-stone-600">
                   Harga promo (opsional)
@@ -324,18 +364,20 @@ const AdminProducts = () => {
                 </label>
                 <label className="flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-stone-300 px-3 text-sm font-semibold text-stone-700 transition hover:border-primary hover:bg-orange-50">
                   <FiImage />
-                  {uploadingId === product.id ? 'Mengunggah foto...' : 'Ganti foto produk'}
+                  {uploadingId === product.id ? 'Mengunggah galeri...' : 'Ganti galeri (hingga 3 foto)'}
                   <input
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
+                    multiple
                     disabled={uploadingId === product.id}
                     onChange={(event) => {
-                      void uploadProductImage(product, event.target.files?.[0]);
+                      void uploadProductImages(product, Array.from(event.target.files ?? []));
                       event.target.value = '';
                     }}
                     className="sr-only"
                   />
                 </label>
+                <p className="text-xs text-stone-500">Memilih foto baru akan mengganti seluruh galeri produk ini.</p>
                 <button
                   type="button"
                   onClick={() => saveProduct(product)}
