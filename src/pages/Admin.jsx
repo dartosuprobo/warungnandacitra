@@ -3,7 +3,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { supabase } from '../lib/supabaseClient';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { FiClipboard, FiPackage, FiRefreshCw, FiSettings } from 'react-icons/fi';
+import { FiClipboard, FiPackage, FiRefreshCw, FiSettings, FiUsers } from 'react-icons/fi';
 import AdminProducts from '../components/AdminProducts';
 import StoreSettingsForm from '../components/StoreSettingsForm';
 
@@ -51,9 +51,59 @@ const Admin = () => {
 };
 
 const AdminDashboard = () => {
+  const { user: currentUser } = useAuth();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [users, setUsers] = useState([]);
+  const [usersLoading, setUsersLoading] = useState(true);
+  const [usersError, setUsersError] = useState(null);
+  const [updatingUserId, setUpdatingUserId] = useState(null);
+
+  const fetchUsers = useCallback(async () => {
+    try {
+      setUsersLoading(true);
+      setUsersError(null);
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('id, name, phone, address, is_admin')
+        .order('name', { ascending: true });
+
+      if (error) throw error;
+      setUsers(data ?? []);
+    } catch (err) {
+      setUsersError('Gagal memuat pengguna: ' + err.message);
+      console.error('Error fetching users:', err);
+    } finally {
+      setUsersLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void fetchUsers();
+  }, [fetchUsers]);
+
+  const handleToggleAdmin = async (profileId, isAdmin) => {
+    if (profileId === currentUser?.id && isAdmin) {
+      alert('Anda tidak dapat mencabut status admin dari akun sendiri.');
+      return;
+    }
+
+    setUpdatingUserId(profileId);
+    try {
+      const { error } = await supabase.rpc('set_profile_admin', {
+        p_profile_id: profileId,
+        p_is_admin: !isAdmin,
+      });
+      if (error) throw error;
+      await fetchUsers();
+    } catch (err) {
+      console.error('Error updating user role:', err);
+      alert('Gagal memperbarui pengguna: ' + err.message);
+    } finally {
+      setUpdatingUserId(null);
+    }
+  };
 
   const fetchOrders = useCallback(async () => {
     try {
@@ -137,6 +187,7 @@ const AdminDashboard = () => {
   const adminNavigation = [
     { href: '#admin-orders', label: 'Pesanan', icon: FiClipboard },
     { href: '#admin-products', label: 'Kelola produk', icon: FiPackage },
+    { href: '#admin-users', label: 'Pengguna', icon: FiUsers },
     { href: '#admin-settings', label: 'Pengaturan warung', icon: FiSettings },
   ];
 
@@ -271,6 +322,56 @@ const AdminDashboard = () => {
           <div className="mt-8 grid scroll-mt-24 gap-6">
             <section id="admin-products" className="scroll-mt-24">
               <AdminProducts />
+            </section>
+            <section id="admin-users" className="scroll-mt-24 rounded-3xl border border-stone-100 bg-white p-5 shadow-sm sm:p-6">
+              <div className="mb-5 flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Akses akun</p>
+                  <h2 className="mt-1 text-xl font-extrabold text-stone-900 sm:text-2xl">Pengguna</h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={fetchUsers}
+                  disabled={usersLoading}
+                  className="min-h-10 rounded-xl border border-stone-200 px-3 text-sm font-semibold text-stone-700 hover:bg-stone-50 disabled:opacity-50"
+                >
+                  Segarkan
+                </button>
+              </div>
+
+              {usersLoading && <p className="py-8 text-center text-sm text-stone-500">Memuat pengguna...</p>}
+              {usersError && <p className="rounded-xl border border-red-100 bg-red-50 p-4 text-sm text-red-600">{usersError}</p>}
+
+              {!usersLoading && !usersError && (
+                users.length > 0 ? (
+                  <div className="grid gap-3 md:grid-cols-2">
+                    {users.map((item) => (
+                      <article key={item.id} className="flex items-center gap-3 rounded-2xl border border-stone-100 p-4">
+                        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-orange-100 text-sm font-extrabold text-primary">
+                          {(item.name || 'P').trim().charAt(0).toUpperCase()}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate font-bold text-stone-900">{item.name || 'Pengguna'}</p>
+                          <p className="mt-0.5 truncate text-xs text-stone-500">{item.phone || 'Nomor HP belum diisi'}</p>
+                          <span className={`mt-2 inline-flex rounded-full px-2.5 py-1 text-[10px] font-bold ${item.is_admin ? 'bg-orange-100 text-orange-700' : 'bg-stone-100 text-stone-600'}`}>
+                            {item.is_admin ? 'Admin' : 'Pengguna'}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleToggleAdmin(item.id, item.is_admin)}
+                          disabled={updatingUserId === item.id}
+                          className={`min-h-10 shrink-0 rounded-xl px-3 text-xs font-bold disabled:opacity-50 ${item.is_admin ? 'border border-red-200 text-red-700 hover:bg-red-50' : 'bg-primary text-white hover:bg-orange-600'}`}
+                        >
+                          {updatingUserId === item.id ? 'Memproses...' : item.is_admin ? 'Cabut admin' : 'Jadikan admin'}
+                        </button>
+                      </article>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="py-8 text-center text-sm text-stone-500">Belum ada pengguna terdaftar.</p>
+                )
+              )}
             </section>
             <section id="admin-settings" className="scroll-mt-24">
               <StoreSettingsForm />
